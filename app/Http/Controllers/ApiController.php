@@ -1647,14 +1647,14 @@ class ApiController extends Controller
             }
             $note = $newStatus === 'dikerjakan'
                 ? 'Pelanggan menyetujui estimasi perbaikan sebesar Rp '.number_format((float) $service->total_biaya, 0, ',', '.').'.'
-                : 'Pelanggan membatalkan servis melalui portal pelanggan.';
+                : 'Pelanggan menolak estimasi perbaikan melalui portal pelanggan.';
             $service->changeStatus($newStatus, $request->user(), $note);
             $this->logActivity($request, 'ubah_status_servis', 'service:'.$service->id,
                 ['status' => $oldStatus], ['status' => $newStatus]);
             if (in_array($newStatus, ['dikerjakan', 'batal'], true)) {
-                $action = $newStatus === 'dikerjakan' ? 'menyetujui' : 'membatalkan';
+                $action = $newStatus === 'dikerjakan' ? 'menyetujui' : 'menolak estimasi servis';
                 User::where('role', 'admin')->get()->each(fn (User $admin) => $admin->notify(new ServicePanelNotification(
-                    $newStatus === 'dikerjakan' ? 'Pelanggan menyetujui servis' : 'Pelanggan membatalkan servis',
+                    $newStatus === 'dikerjakan' ? 'Pelanggan menyetujui servis' : 'Pelanggan menolak estimasi servis',
                     "Pelanggan {$service->customer->nama} {$action} servis {$service->no_nota}.",
                     'customer_approval',
                     $service->id,

@@ -250,7 +250,7 @@
                     <p id="physicalConditionRow">Kondisi fisik: <strong id="resPhysicalCondition"></strong></p>
                 </div>
                 <div id="intakePhotosSection" class="mt-4">
-                    <h3 class="mb-2 text-sm font-bold text-slate-100">Foto unit saat diterima</h3>
+                    <h3 id="servicePhotosTitle" class="mb-2 text-sm font-bold text-slate-100">Foto unit saat diterima</h3>
                     <div id="servicePhotos" class="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-live="polite"></div>
                 </div>
             </details>
@@ -381,6 +381,7 @@
             trackingLink: @json(url('/api/tracking-link')),
         };
         let currentServiceData = null;
+        let currentServicePayload = null;
         let pendingApprovalAction = null;
         let pendingEstimateDecision = null;
         let publicTrackingTimer = null;
@@ -430,10 +431,51 @@
             });
         }
 
+        function stopPublicTrackingPolling() {
+            if (publicTrackingTimer !== null) {
+                window.clearInterval(publicTrackingTimer);
+                publicTrackingTimer = null;
+            }
+        }
+
+        async function pollPublicTracking() {
+            if (!window.initialTrackingKey || currentServiceData?.status_channel_key || document.hidden) return;
+            try {
+                const headers = publicTrackingEtag ? { 'If-None-Match': publicTrackingEtag } : {};
+                const response = await fetch(
+                    `${window.customerApiUrls.trackingLink}/${encodeURIComponent(window.initialTrackingKey)}`,
+                    { headers },
+                );
+                if (response.status === 304) {
+                    setRealtimeStatus('polling');
+                    return;
+                }
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                publicTrackingEtag = response.headers.get('ETag') || publicTrackingEtag;
+                const result = await response.json();
+                if (result.status === 'success') {
+                    window.trackingServiceId = result.data.unit.id;
+                    tampilkanHasil(result.data);
+                    setRealtimeStatus('polling');
+                }
+            } catch (error) {
+                setRealtimeStatus('offline');
+                console.error('Gagal memperbarui tautan pelacakan', error);
+            }
+        }
+
+        function startPublicTrackingPolling() {
+            if (!window.initialTrackingKey || currentServiceData?.status_channel_key || publicTrackingTimer !== null) return;
+            setRealtimeStatus('polling');
+            pollPublicTracking();
+            publicTrackingTimer = window.setInterval(pollPublicTracking, 12000);
+        }
+
         function showLogin(message = '') {
             if (window.customerRealtimeStop) window.customerRealtimeStop();
             window.customerRealtimeStop = null;
             window.customerRealtimeKey = null;
+            stopPublicTrackingPolling();
             document.getElementById('resultPage').classList.add('hidden');
             document.getElementById('loginPage').classList.remove('hidden');
             setLoginMessage(message);
@@ -526,6 +568,7 @@
             const st = rawStatus.toLowerCase();
             const isCancelled = ['batal', 'dibatalkan', 'tidak_bisa_diperbaiki', 'tidak_dapat_diperbaiki'].includes(st);
             currentServiceData = unit;
+            currentServicePayload = data;
             const hasCustomerSession = Boolean(unit.status_channel_key);
 
             document.getElementById('loginPage').classList.add('hidden');
@@ -590,6 +633,9 @@
             }
             const intakePhotosSection = document.getElementById('intakePhotosSection');
             intakePhotosSection.classList.toggle('hidden', st !== 'masuk' && visiblePhotos.length === 0);
+            document.getElementById('servicePhotosTitle').textContent = st === 'masuk'
+                ? 'Foto unit saat diterima'
+                : 'Foto kondisi unit';
 
             // Teknisi PIC
             const teknisiEl = document.getElementById('resTeknisi');
@@ -905,8 +951,8 @@
             // Timeline
             const timelineList = document.getElementById('timelineList');
             timelineList.innerHTML = '';
-            if (timeline && timeline.length > 0) {
-                timeline.forEach(log => {
+            if (timelineNewestFirst.length > 0) {
+                timelineNewestFirst.forEach(log => {
                     const item = document.createElement('li');
                     item.className = 'relative timeline-entry';
                     const dot = document.createElement('div');
@@ -929,10 +975,15 @@
                     actor.textContent = log.user
                         ? `${log.user}${log.user_role ? ` · ${log.user_role}` : ''}`
                         : 'Pelanggan / sistem';
-                    const note = document.createElement('div');
-                    note.className = 'mt-1 break-words text-xs text-slate-300 bg-slate-900/60 p-2.5 rounded-lg border border-slate-700/60';
-                    note.textContent = log.catatan || log.catatan_teknis || '-';
-                    item.append(dot, heading, actor, note);
+                    item.append(dot, heading, actor);
+                    const noteText = log.catatan || log.catatan_teknis || '';
+                    const noteIsDiagnosis = st === 'diperiksa' && diagnosisLog === log;
+                    if (noteText && !noteIsDiagnosis) {
+                        const note = document.createElement('div');
+                        note.className = 'mt-1 break-words text-xs text-slate-300 bg-slate-900/60 p-2.5 rounded-lg border border-slate-700/60';
+                        note.textContent = noteText;
+                        item.append(note);
+                    }
                     timelineList.appendChild(item);
                 });
             } else {
@@ -940,6 +991,7 @@
             }
 
             if (unit.status_channel_key && window.ServiceRealtime && window.customerRealtimeKey !== unit.status_channel_key) {
+                stopPublicTrackingPolling();
                 if (window.customerRealtimeStop) window.customerRealtimeStop();
                 window.customerRealtimeKey = unit.status_channel_key;
                 window.customerRealtimeStop = window.ServiceRealtime.startCustomer(unit.status_channel_key, (update, source) => {
@@ -964,43 +1016,43 @@
                             });
                     }
                 }, setRealtimeStatus, window.customerApiUrls.statusUpdates);
+            } else if (!unit.status_channel_key && window.initialTrackingKey) {
+                startPublicTrackingPolling();
             } else if (!unit.status_channel_key) {
                 setRealtimeStatus('manual');
             }
         }
 
-        function isiRingkasanPersetujuan(onderdil, biayaJasa, total) {
-            const container = document.getElementById('approvalCostBreakdown');
-            container.replaceChildren();
-            const addRow = (label, amount, emphasis = false, approvalStatus = null) => {
-                const row = document.createElement('div');
-                row.className = `flex items-start justify-between gap-4 ${emphasis ? 'border-t border-amber-500/30 pt-2 font-bold text-amber-100' : 'text-amber-50'}`;
-                const name = document.createElement('span');
-                name.textContent = label;
-                if (approvalStatus) {
-                    const badge = document.createElement('span');
-                    badge.className = approvalStatus === 'approved'
-                        ? 'ml-2 inline-flex rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-200'
-                        : approvalStatus === 'pending_approval'
-                            ? 'ml-2 inline-flex rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-100'
-                            : 'ml-2 inline-flex rounded-full bg-slate-500/20 px-2 py-0.5 text-[10px] font-bold text-slate-200';
-                    badge.textContent = approvalStatus === 'approved'
-                        ? 'Disetujui'
-                        : approvalStatus === 'pending_approval' ? 'Menunggu persetujuan' : 'Terpasang';
-                    name.appendChild(badge);
-                }
-                const price = document.createElement('span');
-                price.className = 'shrink-0 text-right';
-                price.textContent = `Rp ${Number(amount || 0).toLocaleString('id-ID')}`;
-                row.append(name, price);
-                container.append(row);
-            };
+        function escapeHtml(value) {
+            const element = document.createElement('span');
+            element.textContent = String(value ?? '');
+            return element.innerHTML;
+        }
 
-            addRow('Biaya jasa', biayaJasa);
-            (onderdil || []).forEach(item => {
-                addRow(item.nama_barang || 'Sparepart', item.subtotal, false, item.approval_status);
-            });
-            addRow('Total estimasi', total, true);
+        function downloadReceipt() {
+            const unit = currentServiceData;
+            if (!unit || !currentServicePayload) return;
+
+            const money = value => Number(value || 0) > 0
+                ? `Rp ${Number(value).toLocaleString('id-ID')}`
+                : '—';
+            const items = (currentServicePayload.onderdil || [])
+                .filter(item => item.approval_status !== 'cancelled')
+                .map(item => `<tr><td>${escapeHtml(item.nama_barang || 'Sparepart')}</td><td>${escapeHtml(item.jumlah || 1)}</td><td>${money(item.subtotal)}</td></tr>`)
+                .join('');
+            const labor = Number(unit.biaya_jasa || 0) > 0
+                ? `<tr><td>Jasa servis</td><td>1</td><td>${money(unit.biaya_jasa)}</td></tr>`
+                : '';
+            const paid = Number(unit.nominal_dibayar || 0);
+            const balance = Math.max(0, Number(unit.total_biaya || 0) - paid);
+            const rows = `${labor}${items}`;
+            const html = `<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nota ${escapeHtml(unit.no_nota)}</title><style>body{font:16px Arial,sans-serif;color:#19324d;max-width:760px;margin:32px auto;padding:0 20px}header{border-bottom:3px solid #19324d;padding-bottom:16px}h1{font-size:24px}table{border-collapse:collapse;width:100%;margin:24px 0}th,td{border-bottom:1px solid #ddd;padding:12px;text-align:left}th:last-child,td:last-child{text-align:right}.summary{line-height:1.8}.print{padding:10px 16px;background:#19324d;color:white;border:0;border-radius:8px}@media print{.print{display:none}body{margin:0}}</style><header><h1>Nota Servis Komputer</h1><strong>${escapeHtml(unit.no_nota)}</strong></header><section class="summary"><p>Pelanggan: ${escapeHtml(unit.nama_pelanggan)}</p><p>Perangkat: ${escapeHtml([unit.jenis_unit, unit.merek_tipe].filter(Boolean).join(' '))}</p><p>Status: ${escapeHtml(unit.status)}</p></section><table><thead><tr><th>Item</th><th>Jumlah</th><th>Subtotal</th></tr></thead><tbody>${rows || '<tr><td colspan="3">Tidak ada rincian biaya.</td></tr>'}</tbody><tfoot><tr><th colspan="2">Total biaya</th><th>${money(unit.total_biaya)}</th></tr></tfoot></table><section class="summary"><p>Status pembayaran: ${escapeHtml(unit.status_pembayaran || '—')}</p><p>Dibayar: ${money(paid)}</p><p>Sisa tagihan: ${money(balance)}</p>${unit.metode_pembayaran ? `<p>Metode pembayaran: ${escapeHtml(unit.metode_pembayaran)}</p>` : ''}</section><button class="print" onclick="window.print()">Cetak / Simpan sebagai PDF</button></html>`;
+            const objectUrl = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+            const link = document.createElement('a');
+            link.href = objectUrl;
+            link.download = `nota-${String(unit.no_nota).replace(/[^A-Za-z0-9_-]/g, '-')}.html`;
+            link.click();
+            window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
         }
 
         function bukaFoto(url, caption) {
@@ -1078,12 +1130,12 @@
             const isSetuju = aksi === 'dikerjakan';
             document.getElementById('approvalDialogTitle').textContent = isSetuju
                 ? 'Setujui estimasi perbaikan?'
-                : 'Batalkan servis?';
+                : 'Tolak estimasi perbaikan?';
             document.getElementById('approvalDialogDescription').textContent = isSetuju
                 ? `Anda menyetujui estimasi total Rp ${Number(currentServiceData.total_biaya || 0).toLocaleString('id-ID')}. Teknisi akan melanjutkan pengerjaan.`
-                : 'Servis akan dibatalkan. Keputusan ini akan dikirim ke bengkel.';
+                : 'Estimasi akan ditolak dan keputusan Anda dicatat pada riwayat servis.';
             const confirmButton = document.getElementById('approvalDialogConfirm');
-            confirmButton.textContent = isSetuju ? 'Ya, setujui' : 'Ya, batalkan servis';
+            confirmButton.textContent = isSetuju ? 'Ya, setuju' : 'Ya, tolak';
             confirmButton.className = `ui-button ${isSetuju ? 'ui-button--success' : 'ui-button--danger'}`;
             document.getElementById('approvalDialog').showModal();
         }
@@ -1135,7 +1187,7 @@
 
                 tampilkanFeedbackPersetujuan(isSetuju
                     ? 'Terima kasih, persetujuan Anda sudah diterima bengkel.'
-                    : 'Permintaan pembatalan servis sudah dikirim ke bengkel.');
+                    : 'Keputusan menolak estimasi sudah dikirim ke bengkel.');
                 const reload = await fetch(window.customerApiUrls.me);
                 if (reload.status === 401) {
                     setRealtimeStatus('session-expired');
@@ -1155,7 +1207,28 @@
             }
         }
 
-        async function submitEstimateDecision(decision) {
+        function submitEstimateDecision(decision) {
+            const change = currentServiceData?.pending_estimate_change;
+            if (!change) return;
+            if (!currentServiceData?.status_channel_key) {
+                document.getElementById('estimateApprovalLoginPrompt').classList.remove('hidden');
+                return;
+            }
+            pendingEstimateDecision = decision;
+            pendingApprovalAction = null;
+            document.getElementById('approvalDialogTitle').textContent = decision === 'approved'
+                ? 'Setujui perubahan estimasi?'
+                : 'Tolak perubahan estimasi?';
+            document.getElementById('approvalDialogDescription').textContent = decision === 'approved'
+                ? `Tanggal estimasi baru ${formatDateWib(String(change.proposed_estimated_completion_at).slice(0, 10))} akan digunakan.`
+                : 'Usulan perubahan estimasi akan ditolak dan keputusan Anda dicatat.';
+            const confirmButton = document.getElementById('approvalDialogConfirm');
+            confirmButton.textContent = decision === 'approved' ? 'Ya, setujui' : 'Ya, tolak';
+            confirmButton.className = `ui-button ${decision === 'approved' ? 'ui-button--success' : 'ui-button--danger'}`;
+            document.getElementById('approvalDialog').showModal();
+        }
+
+        async function kirimKeputusanEstimasi(decision) {
             const change = currentServiceData?.pending_estimate_change;
             if (!change || !currentServiceData?.status_channel_key) return;
             const buttons = Array.from(document.querySelectorAll('.estimate-decision'));
@@ -1227,13 +1300,18 @@
 
         document.getElementById('approvalDialogCancel').addEventListener('click', () => {
             pendingApprovalAction = null;
+            pendingEstimateDecision = null;
             document.getElementById('approvalDialog').close();
         });
         document.getElementById('approvalDialogConfirm').addEventListener('click', () => {
             const action = pendingApprovalAction;
+            const estimateDecision = pendingEstimateDecision;
             pendingApprovalAction = null;
-            if (action) kirimPersetujuan(action);
+            pendingEstimateDecision = null;
+            if (estimateDecision) kirimKeputusanEstimasi(estimateDecision);
+            else if (action) kirimPersetujuan(action);
         });
+        document.getElementById('downloadReceiptButton').addEventListener('click', downloadReceipt);
         document.getElementById('photoDialogClose').addEventListener('click', () => {
             document.getElementById('photoDialog').close();
         });
@@ -1268,6 +1346,7 @@
                 if (window.initialTrackingKey) {
                     try {
                         const response = await fetch(`${window.customerApiUrls.trackingLink}/${encodeURIComponent(window.initialTrackingKey)}`);
+                        publicTrackingEtag = response.headers.get('ETag') || '';
                         const tracked = await response.json();
                         if (response.ok && tracked.status === 'success') {
                             window.trackingServiceId = tracked.data.unit.id;
