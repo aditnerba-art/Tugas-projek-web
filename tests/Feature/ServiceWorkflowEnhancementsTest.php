@@ -202,6 +202,37 @@ class ServiceWorkflowEnhancementsTest extends TestCase
         ]);
     }
 
+    public function test_customer_can_decide_an_estimate_while_service_is_under_inspection(): void
+    {
+        $service = $this->service([
+            'status' => 'diperiksa',
+            'biaya_jasa' => 100000,
+            'total_biaya' => 100000,
+        ]);
+        ServiceAccessToken::create([
+            'service_id' => $service->id,
+            'token_hash' => hash_hmac('sha256', '54321', (string) config('app.key')),
+            'expires_at' => now()->addDay(),
+        ]);
+
+        $this->postJson('/api/customer/login', [
+            'kode_akses' => '54321',
+            'customer_name' => $service->customer->nama,
+        ])->assertOk();
+
+        $this->postJson('/api/customer/approval', [
+            'service_id' => $service->id,
+            'status_baru' => 'DIKERJAKAN',
+        ])->assertOk()->assertJsonPath('data.status_baru', 'dikerjakan');
+
+        $this->assertSame('dikerjakan', $service->fresh()->status);
+        $this->assertDatabaseHas('service_status_logs', [
+            'service_id' => $service->id,
+            'status_baru' => 'dikerjakan',
+            'catatan' => 'Pelanggan menyetujui estimasi perbaikan sebesar Rp 100.000.',
+        ]);
+    }
+
     public function test_technician_can_add_multiple_spareparts_atomically_and_cancel_an_unneeded_item(): void
     {
         $technician = $this->user('teknisi', 'teknisi_multi_parts');

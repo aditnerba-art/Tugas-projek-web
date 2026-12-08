@@ -136,26 +136,25 @@
                     <div class="flex-1 min-w-0">
                         <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-300 uppercase tracking-wider bg-amber-500/20 px-2.5 py-0.5 rounded-full border border-amber-500/40">
                             <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-                            Menunggu Persetujuan Anda
+                            Menunggu persetujuan
                         </span>
-                        <h2 class="text-base sm:text-lg font-bold text-white mt-1.5">Konfirmasi Estimasi Biaya Perbaikan</h2>
+                        <h2 class="text-base sm:text-lg font-bold text-white mt-1.5">Persetujuan biaya perbaikan</h2>
                         <p class="text-sm text-slate-200 mt-1">
-                            Apakah Anda menyetujui estimasi perbaikan sebesar <span id="persetujuanTotalBiaya" class="font-bold text-amber-300 text-base">Rp 0</span> ini?
+                            Estimasi biaya: <span id="persetujuanTotalBiaya" class="font-bold text-amber-300 text-base"></span>
                         </p>
                         <p class="text-xs text-slate-400 mt-1">
-                            Silakan berikan keputusan Anda agar teknisi kami dapat segera melanjutkan proses pengerjaan unit atau membatalkannya.
+                            Berikan keputusan agar teknisi dapat melanjutkan servis.
                         </p>
                     </div>
                 </div>
 
-                <div id="approvalCostBreakdown" class="grid gap-2 rounded-xl border border-amber-500/30 bg-slate-950/30 p-4 text-sm"></div>
                 <p id="approvalFeedback" class="hidden" role="status" aria-live="polite"></p>
                 <div id="approvalActions" class="flex flex-col gap-3 border-t border-amber-500/20 pt-3 sm:flex-row">
                     <x-ui.button type="button" id="btnSetujui" variant="success" class="flex-1" onclick="mintaPersetujuan('dikerjakan')">
-                        Setujui perbaikan
+                        Setuju
                     </x-ui.button>
                     <x-ui.button type="button" id="btnBatal" variant="danger" class="flex-1" onclick="mintaPersetujuan('batal')">
-                        Batalkan servis
+                        Tolak
                     </x-ui.button>
                 </div>
                 <div id="approvalLoginPrompt" class="hidden border-t border-amber-500/20 pt-4">
@@ -178,10 +177,7 @@
                     <p class="mb-3 text-sm text-slate-200">Masuk dengan kode akses servis untuk memberi keputusan.</p>
                     <x-ui.button type="button" id="btnEstimatePortalLogin" variant="secondary">Masuk untuk memberi keputusan</x-ui.button>
                 </div>
-                <div class="mt-4 border-t border-slate-600 pt-3">
-                    <h3 class="text-xs font-bold uppercase tracking-wide text-slate-300">Riwayat perubahan estimasi</h3>
-                    <ol id="estimateChangeHistory" class="mt-2 space-y-2 text-xs text-slate-300"></ol>
-                </div>
+                <ol id="estimateChangeHistory" class="mt-3 space-y-2 border-t border-slate-600 pt-3 text-xs text-slate-300"></ol>
             </section>
 
             <!-- 1. Unit & Customer Overview Card -->
@@ -222,49 +218,77 @@
                     </div>
                 </div>
 
+                <div class="portal-status-summary" role="status" aria-live="polite">
+                    <p id="statusSummaryText" class="font-semibold"></p>
+                    <p id="lastUpdated" class="mt-1 text-xs"></p>
+                </div>
+
                 <!-- Data Info Grid -->
                 <div class="portal-info-grid grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm p-4 rounded-xl border">
-                    <div>
-                        <span class="text-xs text-slate-400">Nama Pelanggan</span>
-                        <div id="resNama" class="font-semibold text-slate-100 mt-0.5"></div>
-                    </div>
-                    <div>
+                    <div id="unitRow">
                         <span class="text-xs text-slate-400">Perangkat / Unit</span>
                         <div id="resUnit" class="font-semibold text-slate-100 mt-0.5"></div>
                     </div>
-                    <div>
+                    <div id="technicianRow">
                         <span class="text-xs text-slate-400">👨‍🔧 Teknisi Penanggung Jawab (PIC)</span>
                         <div id="resTeknisi" class="font-bold text-blue-400 flex items-center gap-1.5 mt-0.5"></div>
                     </div>
-                    <div>
+                    <div id="complaintRow">
                         <span class="text-xs text-slate-400">Keluhan Kerusakan</span>
                         <div id="resKeluhan" class="font-medium text-rose-300 mt-0.5"></div>
                     </div>
                 </div>
+                <a id="customerWhatsApp" class="portal-whatsapp-button" target="_blank" rel="noopener noreferrer">
+                    <span aria-hidden="true">💬</span> Chat WhatsApp toko
+                </a>
             </div>
 
-            <x-ui.card class="portal-feature-card rounded-2xl p-6 border shadow-xl space-y-4">
-                <h2 class="text-base font-bold text-slate-100">Estimasi, garansi &amp; kondisi unit</h2>
-                <div class="portal-estimate-grid grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-                    <p>Estimasi biaya: <strong id="resEstimatedCost">-</strong></p>
-                    <p>Estimasi selesai: <strong id="resEstimatedCompletion">-</strong></p>
-                    <p>Estimasi awal: <strong id="resInitialEstimatedCompletion">-</strong></p>
-                    <p>Garansi: <strong id="resWarranty">-</strong></p>
-                    <p>Kelengkapan: <strong id="resAccessories">-</strong></p>
-                    <p class="sm:col-span-2">Kondisi fisik saat diterima: <strong id="resPhysicalCondition">-</strong></p>
+            <details id="unitConditionDetails" class="portal-feature-card rounded-2xl border p-5 shadow-xl" open>
+                <summary class="cursor-pointer text-base font-bold text-slate-100">Kondisi unit saat diterima</summary>
+                <div class="portal-estimate-grid mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+                    <p id="accessoriesRow">Kelengkapan: <strong id="resAccessories"></strong></p>
+                    <p id="physicalConditionRow">Kondisi fisik: <strong id="resPhysicalCondition"></strong></p>
                 </div>
-                <div>
-                    <h3 class="mb-2 text-sm font-bold text-slate-100">Foto kondisi unit</h3>
+                <div id="intakePhotosSection" class="mt-4">
+                    <h3 class="mb-2 text-sm font-bold text-slate-100">Foto unit saat diterima</h3>
                     <div id="servicePhotos" class="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-live="polite"></div>
                 </div>
-            </x-ui.card>
+            </details>
+
+            <section id="estimateCard" class="hidden portal-feature-card space-y-3 rounded-2xl border p-5 shadow-xl" aria-labelledby="estimateTitle">
+                <h2 id="estimateTitle" class="text-base font-bold text-slate-100">Hasil pemeriksaan</h2>
+                <p id="diagnosisRow" class="hidden text-sm"></p>
+                <p id="completionEstimateRow" class="hidden text-sm">Estimasi selesai: <strong id="resEstimatedCompletion"></strong></p>
+            </section>
+
+            <section id="repairPartsCard" class="hidden portal-feature-card space-y-3 rounded-2xl border p-5 shadow-xl" aria-labelledby="repairPartsTitle">
+                <h2 id="repairPartsTitle" class="text-base font-bold text-slate-100">Sparepart servis</h2>
+                <ul id="repairPartsList" class="space-y-2 text-sm"></ul>
+            </section>
+
+            <section id="pickupCard" class="hidden portal-feature-card space-y-2 rounded-2xl border p-5 shadow-xl" aria-labelledby="pickupTitle">
+                <h2 id="pickupTitle" class="text-base font-bold text-slate-100">Informasi pengambilan</h2>
+                <p id="pickupMessage" class="text-sm"></p>
+                <p id="shopAddressRow" class="hidden text-sm"><strong>Alamat:</strong> <span id="shopAddress"></span></p>
+                <p id="shopHoursRow" class="hidden text-sm"><strong>Jam buka:</strong> <span id="shopHours"></span></p>
+            </section>
+
+            <section id="takenCard" class="hidden portal-feature-card space-y-3 rounded-2xl border p-5 shadow-xl" aria-labelledby="takenTitle">
+                <h2 id="takenTitle" class="text-base font-bold text-slate-100">Servis selesai diambil</h2>
+                <p id="dateTakenRow" class="hidden text-sm">Tanggal pengambilan: <strong id="dateTaken"></strong></p>
+                <p id="warrantyRow" class="hidden text-sm">Garansi: <strong id="warrantyDetails"></strong></p>
+                <div class="flex flex-col gap-3 sm:flex-row">
+                    <x-ui.button type="button" id="downloadReceiptButton" variant="secondary" class="flex-1">Unduh nota</x-ui.button>
+                    <a id="warrantyWhatsApp" class="portal-whatsapp-button flex-1" target="_blank" rel="noopener noreferrer">Klaim garansi via WhatsApp</a>
+                </div>
+            </section>
 
             <!-- 2. Rincian Biaya -->
-            <div class="portal-feature-card rounded-2xl p-5 border shadow-xl space-y-3">
+            <div id="costCard" class="hidden portal-feature-card rounded-2xl p-5 border shadow-xl space-y-3">
                 <div class="flex items-center gap-2.5 border-b border-slate-700/80 pb-3">
                     <span class="portal-card-icon p-1.5 rounded-lg text-base">💰</span>
                     <div>
-                        <h2 class="text-base font-bold text-slate-100">Rincian Biaya</h2>
+                        <h2 id="costTitle" class="text-base font-bold text-slate-100">Rincian Biaya</h2>
                     </div>
                 </div>
 
@@ -280,7 +304,7 @@
                         </thead>
                         <tbody id="rincianBiayaTable" class="divide-y divide-slate-700/50 text-slate-200"></tbody>
                         <tfoot class="font-bold border-t">
-                            <tr>
+                            <tr id="costTotalRow">
                                 <td colspan="3" class="p-3 text-right text-slate-300">Total Biaya Servis:</td>
                                 <td id="resTotalBiaya" class="p-3 text-right text-emerald-400 text-sm font-extrabold">Rp 0</td>
                             </tr>
@@ -289,8 +313,8 @@
                 </div>
 
                 <!-- Status Pembayaran -->
-                <div class="portal-payment-panel p-4 rounded-xl border space-y-2.5 text-xs">
-                    <div class="flex justify-between items-center">
+                <div id="paymentPanel" class="portal-payment-panel p-4 rounded-xl border space-y-2.5 text-xs">
+                    <div id="paymentMethodRow" class="flex justify-between items-center">
                         <span class="text-slate-400">Status Pembayaran:</span>
                         <x-ui.badge id="resStatusBayarBadge" tone="neutral"></x-ui.badge>
                     </div>
@@ -345,6 +369,7 @@
 
     <script>
         window.initialTrackingKey = @json($trackingKey ?? null);
+        window.customerPortalSettings = @json(config('customer-portal'));
         window.customerApiUrls = {
             login: @json(url('/api/customer/login')),
             me: @json(url('/api/customer/me')),
@@ -357,6 +382,9 @@
         };
         let currentServiceData = null;
         let pendingApprovalAction = null;
+        let pendingEstimateDecision = null;
+        let publicTrackingTimer = null;
+        let publicTrackingEtag = '';
         const customerSessionFlag = 'teckfo.customer-session-active';
 
         function setLoginMessage(message) {
@@ -493,6 +521,10 @@
         // ===================== TAMPILKAN HASIL =====================
         function tampilkanHasil(data) {
             const { unit, onderdil, timeline, photos } = data;
+            const timelineNewestFirst = [...(timeline || [])].reverse();
+            const rawStatus = (unit.status || 'masuk').toString().trim();
+            const st = rawStatus.toLowerCase();
+            const isCancelled = ['batal', 'dibatalkan', 'tidak_bisa_diperbaiki', 'tidak_dapat_diperbaiki'].includes(st);
             currentServiceData = unit;
             const hasCustomerSession = Boolean(unit.status_channel_key);
 
@@ -507,25 +539,21 @@
 
             // Overview
             document.getElementById('resNota').innerText = unit.no_nota;
-            document.getElementById('resNama').innerText = unit.nama_pelanggan;
-            document.getElementById('resUnit').innerText = `${unit.jenis_unit} • ${unit.merek_tipe} ${unit.no_seri ? '(' + unit.no_seri + ')' : ''}`;
-            document.getElementById('resKeluhan').innerText = unit.keluhan;
-            document.getElementById('resEstimatedCost').textContent = `Rp ${Number(unit.total_biaya || 0).toLocaleString('id-ID')}`;
-            document.getElementById('resEstimatedCompletion').textContent = unit.estimated_completion_at
-                ? formatDateWib(String(unit.estimated_completion_at).slice(0, 10))
-                : 'Belum ditentukan';
-            document.getElementById('resInitialEstimatedCompletion').textContent = unit.initial_estimated_completion_at
-                ? formatDateWib(String(unit.initial_estimated_completion_at).slice(0, 10))
-                : 'Belum dicatat';
-            document.getElementById('resWarranty').textContent = unit.warranty_expires_at
-                ? `${unit.warranty_active ? 'Aktif' : 'Berakhir'} sampai ${formatDateWib(String(unit.warranty_expires_at).slice(0, 10))}`
-                : `${Number(unit.warranty_days || 0)} hari setelah unit diambil`;
+            const unitDescription = [unit.jenis_unit, unit.merek_tipe, unit.no_seri ? `(${unit.no_seri})` : ''].filter(Boolean).join(' ');
+            document.getElementById('resUnit').textContent = unitDescription;
+            document.getElementById('unitRow').classList.toggle('hidden', !unitDescription);
+            document.getElementById('resKeluhan').textContent = unit.keluhan || '';
+            document.getElementById('complaintRow').classList.toggle('hidden', !unit.keluhan);
             const accessories = [...new Set([...(unit.accessories || []), unit.kelengkapan].filter(Boolean))].join(', ');
-            document.getElementById('resAccessories').textContent = accessories || 'Tidak dicatat';
-            document.getElementById('resPhysicalCondition').textContent = unit.physical_condition || 'Tidak dicatat';
+            document.getElementById('resAccessories').textContent = accessories;
+            document.getElementById('accessoriesRow').classList.toggle('hidden', !accessories);
+            document.getElementById('resPhysicalCondition').textContent = unit.physical_condition || '';
+            document.getElementById('physicalConditionRow').classList.toggle('hidden', !unit.physical_condition);
+            document.getElementById('unitConditionDetails').open = st === 'masuk';
             const photosWrap = document.getElementById('servicePhotos');
             photosWrap.replaceChildren();
-            (photos || []).forEach(photo => {
+            const visiblePhotos = (photos || []).filter(photo => st !== 'masuk' || photo.kind === 'intake');
+            visiblePhotos.forEach(photo => {
                 const trigger = document.createElement('button');
                 trigger.type = 'button';
                 trigger.className = 'photo-trigger block w-full overflow-hidden border border-slate-600';
@@ -557,9 +585,11 @@
             if (!photosWrap.childElementCount) {
                 const empty = document.createElement('p');
                 empty.className = 'text-xs text-slate-400';
-                empty.textContent = 'Belum ada foto kondisi unit.';
+                empty.textContent = st === 'masuk' ? 'Foto saat diterima belum tersedia.' : 'Foto kondisi unit belum tersedia.';
                 photosWrap.append(empty);
             }
+            const intakePhotosSection = document.getElementById('intakePhotosSection');
+            intakePhotosSection.classList.toggle('hidden', st !== 'masuk' && visiblePhotos.length === 0);
 
             // Teknisi PIC
             const teknisiEl = document.getElementById('resTeknisi');
@@ -573,11 +603,10 @@
                 teknisiEl.innerText = 'Menunggu penugasan teknisi';
                 teknisiEl.className = 'font-semibold text-slate-500 italic mt-0.5';
             }
+            document.getElementById('technicianRow').classList.remove('hidden');
 
             // Status Badge & Stepper
             const statusBadge = document.getElementById('resStatusBadge');
-            const rawStatus = (unit.status || 'masuk').toString().trim();
-            const st = rawStatus.toLowerCase();
             const statusDetails = {
                 masuk: ['📥', 'Servis diterima'],
                 diperiksa: ['🔎', 'Sedang diperiksa'],
@@ -587,13 +616,16 @@
                 menunggu_sparepart: ['📦', 'Menunggu sparepart'],
                 selesai: ['✅', 'Selesai'],
                 diambil: ['📤', 'Unit diambil'],
-                batal: ['✖️', 'Servis dibatalkan'],
+                batal: ['✖️', 'Dibatalkan / tidak bisa diperbaiki'],
+                dibatalkan: ['✖️', 'Dibatalkan / tidak bisa diperbaiki'],
+                tidak_bisa_diperbaiki: ['🛠️', 'Tidak bisa diperbaiki'],
+                tidak_dapat_diperbaiki: ['🛠️', 'Tidak bisa diperbaiki'],
             };
             const [statusIcon, statusLabel] = statusDetails[st] || ['ℹ️', rawStatus.replace(/_/g, ' ')];
             let badgeClass = 'bg-blue-500/20 text-blue-400 border-blue-500/30';
             if (st === 'selesai') badgeClass = 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
             else if (st === 'diambil') badgeClass = 'bg-purple-500/20 text-purple-400 border-purple-500/30';
-            else if (st === 'batal') badgeClass = 'bg-rose-500/20 text-rose-400 border-rose-500/30';
+            else if (isCancelled) badgeClass = 'bg-rose-500/20 text-rose-400 border-rose-500/30';
             else if (st === 'menunggu_sparepart' || st === 'menunggu_persetujuan' || st === 'menunggu persetujuan') badgeClass = 'bg-amber-500/20 text-amber-400 border-amber-500/30';
             statusBadge.className = `ui-badge ${badgeClass}`;
             statusBadge.classList.add('portal-status-badge');
@@ -601,15 +633,46 @@
             statusBadge.textContent = `${statusIcon} ${statusLabel}`;
             updateStepper(st);
 
+            const totalBiaya = Number(unit.total_biaya || 0);
+            const waitingForEstimateApproval = ['menunggu_persetujuan', 'menunggu persetujuan'].includes(st)
+                || (st === 'diperiksa' && totalBiaya > 0);
+            const latestReason = timelineNewestFirst.find(log => log.catatan || log.catatan_teknis);
+            const statusMessages = {
+                masuk: 'Unit sudah diterima dan menunggu diperiksa. Langkah berikutnya: teknisi melakukan diagnosis.',
+                diperiksa: waitingForEstimateApproval
+                    ? 'Diagnosis selesai. Mohon tinjau estimasi agar teknisi dapat melanjutkan perbaikan.'
+                    : 'Teknisi sedang memeriksa unit. Langkah berikutnya: hasil diagnosis dan estimasi akan diperbarui.',
+                menunggu_persetujuan: 'Estimasi menunggu keputusan Anda. Setelah disetujui, teknisi dapat mulai memperbaiki unit.',
+                'menunggu persetujuan': 'Estimasi menunggu keputusan Anda. Setelah disetujui, teknisi dapat mulai memperbaiki unit.',
+                dikerjakan: 'Teknisi sedang memperbaiki unit. Langkah berikutnya: pengujian sebelum servis dinyatakan selesai.',
+                menunggu_sparepart: 'Perbaikan menunggu sparepart tersedia. Proses dilanjutkan setelah barang diterima.',
+                selesai: 'Unit siap diambil. Silakan hubungi toko atau datang pada jam operasional.',
+                diambil: 'Unit sudah diambil. Rincian pembayaran dan garansi tersedia di bawah.',
+                batal: `Servis dibatalkan atau unit tidak dapat diperbaiki.${latestReason ? ` Alasan: ${latestReason.catatan || latestReason.catatan_teknis}` : ''} Hubungi toko untuk informasi pengambilan.`,
+                dibatalkan: `Servis dibatalkan atau unit tidak dapat diperbaiki.${latestReason ? ` Alasan: ${latestReason.catatan || latestReason.catatan_teknis}` : ''} Hubungi toko untuk informasi pengambilan.`,
+                tidak_bisa_diperbaiki: `Unit tidak dapat diperbaiki.${latestReason ? ` Alasan: ${latestReason.catatan || latestReason.catatan_teknis}` : ''} Hubungi toko untuk informasi pengambilan.`,
+                tidak_dapat_diperbaiki: `Unit tidak dapat diperbaiki.${latestReason ? ` Alasan: ${latestReason.catatan || latestReason.catatan_teknis}` : ''} Hubungi toko untuk informasi pengambilan.`,
+            };
+            document.getElementById('statusSummaryText').textContent = statusMessages[st]
+                || 'Status servis diperbarui. Hubungi toko jika Anda memerlukan bantuan.';
+
+            const updatedTimes = [unit.updated_at, ...timelineNewestFirst.map(log => log.created_at)]
+                .filter(Boolean)
+                .sort((first, second) => new Date(first) - new Date(second));
+            const lastUpdated = updatedTimes[updatedTimes.length - 1];
+            document.getElementById('lastUpdated').textContent = lastUpdated
+                ? `Terakhir diperbarui ${formatDateWib(lastUpdated, true)}`
+                : '';
+
             // Banner Konfirmasi Persetujuan Pelanggan
             const persetujuanCard = document.getElementById('persetujuanCard');
-            const totalBiaya = parseFloat(unit.total_biaya || 0);
             const approvalFeedback = document.getElementById('approvalFeedback');
             if (persetujuanCard) {
-                if (st === 'menunggu_persetujuan' || st === 'menunggu persetujuan') {
+                if (waitingForEstimateApproval) {
                     persetujuanCard.classList.remove('hidden');
-                    document.getElementById('persetujuanTotalBiaya').innerText = `Rp ${totalBiaya.toLocaleString('id-ID')}`;
-                    isiRingkasanPersetujuan(onderdil, Number(unit.biaya_jasa || 0), totalBiaya);
+                    document.getElementById('persetujuanTotalBiaya').textContent = totalBiaya > 0
+                        ? `Rp ${totalBiaya.toLocaleString('id-ID')}`
+                        : '';
                     document.getElementById('approvalActions').classList.toggle('hidden', !unit.status_channel_key);
                     document.getElementById('approvalLoginPrompt').classList.toggle('hidden', Boolean(unit.status_channel_key));
                     approvalFeedback.classList.add('hidden');
@@ -617,6 +680,24 @@
                     persetujuanCard.classList.add('hidden');
                 }
             }
+
+            const diagnosisLog = timelineNewestFirst.find(log =>
+                ['diperiksa', 'menunggu_persetujuan', 'menunggu persetujuan'].includes((log.status_baru || '').toLowerCase())
+                && (log.catatan || log.catatan_teknis),
+            );
+            const diagnosisRow = document.getElementById('diagnosisRow');
+            const diagnosis = diagnosisLog?.catatan || diagnosisLog?.catatan_teknis || '';
+            diagnosisRow.classList.toggle('hidden', !diagnosis);
+            if (diagnosis) diagnosisRow.textContent = `Hasil diagnosa: ${diagnosis}`;
+            const completionRow = document.getElementById('completionEstimateRow');
+            completionRow.classList.toggle('hidden', !unit.estimated_completion_at);
+            document.getElementById('resEstimatedCompletion').textContent = unit.estimated_completion_at
+                ? formatDateWib(String(unit.estimated_completion_at).slice(0, 10))
+                : '';
+            document.getElementById('estimateCard').classList.toggle('hidden',
+                !['diperiksa', 'menunggu_persetujuan', 'menunggu persetujuan', 'dikerjakan', 'menunggu_sparepart'].includes(st)
+                || (!diagnosis && !unit.estimated_completion_at),
+            );
 
             const estimateCard = document.getElementById('estimateApprovalCard');
             const estimateChange = unit.pending_estimate_change;
@@ -652,10 +733,81 @@
                 estimateHistoryList.appendChild(item);
             });
 
+            const repairPartsCard = document.getElementById('repairPartsCard');
+            const repairPartsList = document.getElementById('repairPartsList');
+            repairPartsList.replaceChildren();
+            const isRepairing = ['dikerjakan', 'menunggu_sparepart'].includes(st);
+            repairPartsCard.classList.toggle('hidden', !isRepairing);
+            const activeParts = (onderdil || []).filter(item => item.approval_status !== 'cancelled');
+            activeParts.forEach(part => {
+                const item = document.createElement('li');
+                item.className = 'portal-detail-row';
+                item.textContent = `${part.nama_barang || 'Sparepart'}${part.jumlah ? ` · ${part.jumlah} unit` : ''}`;
+                repairPartsList.append(item);
+            });
+            if (isRepairing && !activeParts.length) {
+                const emptyParts = document.createElement('li');
+                emptyParts.className = 'text-sm text-slate-500';
+                emptyParts.textContent = 'Belum ada sparepart tercatat.';
+                repairPartsList.append(emptyParts);
+            }
+
+            const pickupCard = document.getElementById('pickupCard');
+            const shouldShowPickup = st === 'selesai' || isCancelled;
+            pickupCard.classList.toggle('hidden', !shouldShowPickup);
+            document.getElementById('pickupMessage').textContent = isCancelled
+                ? 'Silakan hubungi toko untuk mengatur pengambilan unit.'
+                : 'Unit siap diambil. Bawa nomor nota dan konfirmasi pembayaran di toko.';
+            const shopAddress = window.customerPortalSettings.address || '';
+            const shopHours = window.customerPortalSettings.opening_hours || '';
+            document.getElementById('shopAddress').textContent = shopAddress;
+            document.getElementById('shopHours').textContent = shopHours;
+            document.getElementById('shopAddressRow').classList.toggle('hidden', !shopAddress);
+            document.getElementById('shopHoursRow').classList.toggle('hidden', !shopHours);
+
+            const takenCard = document.getElementById('takenCard');
+            takenCard.classList.toggle('hidden', st !== 'diambil');
+            const takenLog = timelineNewestFirst.find(log => (log.status_baru || '').toLowerCase() === 'diambil');
+            const dateTakenRow = document.getElementById('dateTakenRow');
+            dateTakenRow.classList.toggle('hidden', st !== 'diambil' || !takenLog?.created_at);
+            if (takenLog?.created_at) {
+                document.getElementById('dateTaken').textContent = formatDateWib(takenLog.created_at, true);
+            }
+            const warrantyDays = Number(unit.warranty_days || 0);
+            const warrantyExpiry = unit.warranty_expires_at
+                ? formatDateWib(String(unit.warranty_expires_at).slice(0, 10))
+                : '';
+            const warrantyRow = document.getElementById('warrantyRow');
+            warrantyRow.classList.toggle('hidden', st !== 'diambil' || (!warrantyExpiry && warrantyDays <= 0));
+            document.getElementById('warrantyDetails').textContent = warrantyExpiry
+                ? `${warrantyDays > 0 ? `${warrantyDays} hari · ` : ''}${unit.warranty_active ? 'berlaku sampai' : 'berakhir pada'} ${warrantyExpiry}`
+                : `${warrantyDays} hari setelah unit diambil`;
+
+            const whatsappNumber = String(window.customerPortalSettings.whatsapp || '').replace(/\D/g, '').replace(/^0/, '62');
+            const customerWhatsApp = document.getElementById('customerWhatsApp');
+            customerWhatsApp.classList.toggle('hidden', !whatsappNumber);
+            if (whatsappNumber) {
+                const message = `Halo, saya ingin menanyakan servis dengan nomor nota ${unit.no_nota}.`;
+                customerWhatsApp.href = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+                const warrantyMessage = `Halo, saya ingin mengajukan klaim garansi untuk servis dengan nomor nota ${unit.no_nota}.`;
+                document.getElementById('warrantyWhatsApp').href = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(warrantyMessage)}`;
+            }
+
             // Rincian Biaya
             const tbody = document.getElementById('rincianBiayaTable');
             tbody.innerHTML = '';
-            const biayaJasa = parseFloat(unit.biaya_jasa || 0);
+            const biayaJasa = Number(unit.biaya_jasa || 0);
+            const showPayment = ['selesai', 'diambil'].includes(st);
+            const hasCost = totalBiaya > 0 || activeParts.some(item => Number(item.subtotal || 0) > 0);
+            const showCost = hasCost && !['masuk'].includes(st);
+            const costCard = document.getElementById('costCard');
+            costCard.classList.toggle('hidden', !showCost);
+            document.getElementById('costTitle').textContent = isCancelled ? 'Biaya pengecekan' : 'Rincian biaya';
+            document.getElementById('paymentPanel').classList.toggle('hidden', !showPayment || !showCost);
+            document.getElementById('costTotalRow').classList.toggle('hidden', totalBiaya <= 0);
+            document.getElementById('resTotalBiaya').textContent = totalBiaya > 0
+                ? `Rp ${totalBiaya.toLocaleString('id-ID')}`
+                : '';
             const addCostRow = ({ name, detail = '', quantity, unitPrice, subtotal, nameClass, subtotalClass }) => {
                 const row = document.createElement('tr');
                 const itemCell = document.createElement('td');
@@ -675,29 +827,33 @@
                 quantityCell.textContent = String(quantity);
                 const priceCell = document.createElement('td');
                 priceCell.className = 'p-2.5 text-right';
-                priceCell.textContent = `Rp ${Number(unitPrice || 0).toLocaleString('id-ID')}`;
+                priceCell.textContent = Number(unitPrice || 0) > 0
+                    ? `Rp ${Number(unitPrice).toLocaleString('id-ID')}`
+                    : '—';
                 const subtotalCell = document.createElement('td');
                 subtotalCell.className = `p-2.5 text-right font-bold ${subtotalClass}`;
-                subtotalCell.textContent = `Rp ${Number(subtotal || 0).toLocaleString('id-ID')}`;
+                subtotalCell.textContent = Number(subtotal || 0) > 0
+                    ? `Rp ${Number(subtotal).toLocaleString('id-ID')}`
+                    : '—';
                 row.append(itemCell, quantityCell, priceCell, subtotalCell);
                 tbody.append(row);
             };
 
-            addCostRow({
-                name: '🔧 Biaya Jasa Servis & Analisa',
-                detail: 'Pengerjaan teknis, diagnosa, dan perbaikan perangkat',
-                quantity: 1,
-                unitPrice: biayaJasa,
-                subtotal: biayaJasa,
-                nameClass: 'font-bold text-slate-100',
-                subtotalClass: 'text-blue-300',
-            });
+            if (biayaJasa > 0) {
+                addCostRow({
+                    name: '🔧 Jasa servis',
+                    quantity: 1,
+                    unitPrice: biayaJasa,
+                    subtotal: biayaJasa,
+                    nameClass: 'font-bold text-slate-100',
+                    subtotalClass: 'text-blue-300',
+                });
+            }
 
-            if (onderdil && onderdil.length > 0) {
-                onderdil.forEach(item => {
+            if (activeParts.length > 0) {
+                activeParts.filter(item => Number(item.subtotal || 0) > 0).forEach(item => {
                     addCostRow({
                         name: `📦 ${item.nama_barang || 'Sparepart'}`,
-                        detail: item.kode_barang ? `Kode: ${item.kode_barang}` : '',
                         quantity: item.jumlah,
                         unitPrice: item.harga_satuan,
                         subtotal: item.subtotal,
@@ -705,46 +861,45 @@
                         subtotalClass: 'text-emerald-300',
                     });
                 });
-            } else {
-                const emptyRow = document.createElement('tr');
-                const emptyCell = document.createElement('td');
-                emptyCell.colSpan = 4;
-                emptyCell.className = 'p-2 text-center text-xs text-slate-400 italic';
-                emptyCell.textContent = 'Tidak ada penggantian onderdil atau sparepart.';
-                emptyRow.append(emptyCell);
-                tbody.append(emptyRow);
             }
-
-            document.getElementById('resTotalBiaya').innerText = `Rp ${totalBiaya.toLocaleString('id-ID')}`;
 
             // Status Pembayaran
             const payBadge = document.getElementById('resStatusBayarBadge');
-            document.getElementById('resMetodeBayar').innerText = unit.metode_pembayaran || 'Belum Ditentukan';
+            const methodRow = document.getElementById('paymentMethodRow');
+            methodRow.classList.toggle('hidden', !unit.metode_pembayaran);
+            document.getElementById('resMetodeBayar').innerText = unit.metode_pembayaran || '';
             const rowDp = document.getElementById('row_dp');
             const rowSisa = document.getElementById('row_sisa');
             const rowKembalian = document.getElementById('row_kembalian');
             rowDp.classList.add('hidden'); rowSisa.classList.add('hidden'); rowKembalian.classList.add('hidden');
+            const paidAmount = Number(unit.nominal_dibayar || 0);
 
             if (unit.status_pembayaran === 'lunas') {
                 payBadge.className = 'ui-badge bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
                 payBadge.innerText = '✅ Lunas';
-                if (parseFloat(unit.kembalian) > 0) {
+                if (Number(unit.kembalian || 0) > 0) {
                     rowKembalian.classList.remove('hidden');
-                    document.getElementById('resKembalian').innerText = `Rp ${parseFloat(unit.kembalian).toLocaleString('id-ID')}`;
+                    document.getElementById('resKembalian').innerText = `Rp ${Number(unit.kembalian).toLocaleString('id-ID')}`;
                 }
-            } else if (unit.status_pembayaran === 'sebagian') {
+            } else if (['sebagian', 'dp'].includes(unit.status_pembayaran)) {
                 payBadge.className = 'ui-badge bg-blue-500/20 text-blue-200 border border-blue-500/40';
                 payBadge.innerText = '⏳ Dibayar Sebagian';
-                rowDp.classList.remove('hidden'); rowSisa.classList.remove('hidden');
-                const dp = parseFloat(unit.dp_dibayar || 0);
-                const sisa = Math.max(0, totalBiaya - dp);
-                document.getElementById('resDP').innerText = `Rp ${dp.toLocaleString('id-ID')}`;
-                document.getElementById('resSisa').innerText = `Rp ${sisa.toLocaleString('id-ID')}`;
+                if (paidAmount > 0) {
+                    rowDp.classList.remove('hidden');
+                    document.getElementById('resDP').innerText = `Rp ${paidAmount.toLocaleString('id-ID')}`;
+                }
+                const sisa = Math.max(0, totalBiaya - paidAmount);
+                if (sisa > 0) {
+                    rowSisa.classList.remove('hidden');
+                    document.getElementById('resSisa').innerText = `Rp ${sisa.toLocaleString('id-ID')}`;
+                }
             } else {
                 payBadge.className = 'ui-badge bg-amber-500/20 text-amber-100 border border-amber-500/40';
                 payBadge.innerText = '⚠️ Belum Bayar';
-                rowSisa.classList.remove('hidden');
-                document.getElementById('resSisa').innerText = `Rp ${totalBiaya.toLocaleString('id-ID')}`;
+                if (totalBiaya > 0) {
+                    rowSisa.classList.remove('hidden');
+                    document.getElementById('resSisa').innerText = `Rp ${totalBiaya.toLocaleString('id-ID')}`;
+                }
             }
 
             // Timeline

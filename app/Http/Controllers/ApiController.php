@@ -1209,11 +1209,26 @@ class ApiController extends Controller
         return response()->json(['status' => 'success', 'data' => $data]);
     }
 
-    public function publicTrackingLink(string $trackingKey): JsonResponse
+    public function publicTrackingLink(string $trackingKey): Response
     {
         $service = Service::where('tracking_key', $trackingKey)->firstOrFail();
+        $latestLogId = $service->statusLogs()->max('id') ?? 0;
+        $etag = '"'.hash('sha256', implode('|', [
+            $service->id,
+            $service->updated_at?->format('U.u'),
+            $latestLogId,
+            $service->status,
+            $service->total_biaya,
+            $service->status_pembayaran,
+            $service->nominal_dibayar,
+        ])).'"';
+        if ($response = $this->notModifiedResponse(request(), $etag)) {
+            return $response;
+        }
 
-        return response()->json(['status' => 'success', 'data' => $this->serviceDetails($service, false)]);
+        return response()->json(['status' => 'success', 'data' => $this->serviceDetails($service, false)])
+            ->setEtag($etag)
+            ->header('Cache-Control', 'private, no-cache');
     }
 
     public function uploadServicePhotos(UploadServicePhotoRequest $request): JsonResponse
@@ -1476,7 +1491,15 @@ class ApiController extends Controller
         }
 
         $latestId = $service->statusLogs()->max('id') ?? 0;
-        $etag = '"'.hash('sha256', $service->id.'|'.$latestId).'"';
+        $etag = '"'.hash('sha256', implode('|', [
+            $service->id,
+            $service->updated_at?->format('U.u'),
+            $latestId,
+            $service->status,
+            $service->total_biaya,
+            $service->status_pembayaran,
+            $service->nominal_dibayar,
+        ])).'"';
         if ($response = $this->notModifiedResponse($request, $etag)) {
             return $response;
         }
@@ -1594,7 +1617,9 @@ class ApiController extends Controller
         );
         $service = DB::transaction(function () use ($portalService, $data, $request): Service {
             $service = Service::whereKey($portalService->id)->lockForUpdate()->firstOrFail();
-            if (! in_array($service->status, ['menunggu_persetujuan', 'menunggu persetujuan'], true)) {
+            $isWaitingForApproval = in_array($service->status, ['menunggu_persetujuan', 'menunggu persetujuan'], true);
+            $hasEstimateForReview = $service->status === 'diperiksa' && (int) $service->total_biaya > 0;
+            if (! $isWaitingForApproval && ! $hasEstimateForReview) {
                 abort(409, 'Servis tidak sedang menunggu persetujuan');
             }
             $oldStatus = $service->status;
