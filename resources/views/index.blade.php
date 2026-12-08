@@ -275,7 +275,7 @@
                 <h2 id="takenTitle" class="text-base font-bold text-slate-100">Servis selesai diambil</h2>
                 <p id="dateTakenRow" class="hidden text-sm">Tanggal pengambilan: <strong id="dateTaken"></strong></p>
                 <p id="warrantyRow" class="hidden text-sm">Garansi: <strong id="warrantyDetails"></strong></p>
-                <div class="flex flex-col gap-3 sm:flex-row">
+                <div id="takenActions" class="flex flex-col gap-3 sm:flex-row">
                     <x-ui.button type="button" id="downloadReceiptButton" variant="secondary" class="flex-1">Unduh nota</x-ui.button>
                     <a id="warrantyWhatsApp" class="portal-whatsapp-button flex-1" target="_blank" rel="noopener noreferrer">Klaim garansi via WhatsApp</a>
                 </div>
@@ -684,7 +684,13 @@
             const totalBiaya = Number(unit.total_biaya || 0);
             const waitingForEstimateApproval = ['menunggu_persetujuan', 'menunggu persetujuan'].includes(st)
                 || (st === 'diperiksa' && totalBiaya > 0);
-            const latestReason = timelineNewestFirst.find(log => log.catatan || log.catatan_teknis);
+            const latestReason = timelineNewestFirst.find(log => {
+                const logStatus = (log.status_baru || '').toLowerCase();
+                const matchesCurrentOutcome = !isCancelled
+                    || ['batal', 'dibatalkan', 'tidak_bisa_diperbaiki', 'tidak_dapat_diperbaiki'].includes(logStatus);
+
+                return matchesCurrentOutcome && (log.catatan || log.catatan_teknis);
+            });
             const statusMessages = {
                 masuk: 'Unit sudah diterima dan menunggu diperiksa. Langkah berikutnya: teknisi melakukan diagnosis.',
                 diperiksa: waitingForEstimateApproval
@@ -838,11 +844,15 @@
             const warrantyExpiry = unit.warranty_expires_at
                 ? formatDateWib(String(unit.warranty_expires_at).slice(0, 10))
                 : '';
+            const hasWarranty = Boolean(warrantyExpiry || warrantyDays > 0);
             const warrantyRow = document.getElementById('warrantyRow');
             warrantyRow.classList.toggle('hidden', st !== 'diambil' || (!warrantyExpiry && warrantyDays <= 0));
             document.getElementById('warrantyDetails').textContent = warrantyExpiry
                 ? `${warrantyDays > 0 ? `${warrantyDays} hari · ` : ''}${unit.warranty_active ? 'berlaku sampai' : 'berakhir pada'} ${warrantyExpiry}`
                 : warrantyDays > 0 ? `${warrantyDays} hari setelah unit diambil` : '';
+            document.getElementById('warrantyWhatsApp').classList.toggle('hidden', !hasWarranty);
+            document.getElementById('downloadReceiptButton').classList.toggle('w-full', !hasWarranty);
+            document.getElementById('downloadReceiptButton').classList.toggle('flex-1', hasWarranty);
 
             const whatsappNumber = String(window.customerPortalSettings.whatsapp || '').replace(/\D/g, '').replace(/^0/, '62');
             const customerWhatsApp = document.getElementById('customerWhatsApp');

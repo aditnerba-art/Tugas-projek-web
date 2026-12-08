@@ -54,10 +54,14 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('tracking-refresh', function (Request $request) {
             $trackingKeyHash = hash('sha256', (string) $request->route('trackingKey'));
+            $response = fn (Request $request, array $headers) => response()->json([
+                'status' => 'error',
+                'message' => 'Terlalu banyak permintaan pembaruan. Coba kembali sebentar lagi.',
+            ], 429, $headers);
 
             return [
-                Limit::perMinute(60)->by('tracking-refresh-ip:'.$request->ip()),
-                Limit::perMinute(30)->by('tracking-refresh-key:'.$trackingKeyHash),
+                Limit::perMinute(60)->by('tracking-refresh-ip:'.$request->ip())->response($response),
+                Limit::perMinute(30)->by('tracking-refresh-key:'.$trackingKeyHash)->response($response),
             ];
         });
 
