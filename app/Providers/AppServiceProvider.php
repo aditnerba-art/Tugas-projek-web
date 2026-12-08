@@ -52,6 +52,15 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
 
+        RateLimiter::for('tracking-refresh', function (Request $request) {
+            $trackingKeyHash = hash('sha256', (string) $request->route('trackingKey'));
+
+            return [
+                Limit::perMinute(60)->by('tracking-refresh-ip:'.$request->ip()),
+                Limit::perMinute(30)->by('tracking-refresh-key:'.$trackingKeyHash),
+            ];
+        });
+
         RateLimiter::for('staff-login', function (Request $request) {
             $username = mb_strtolower(trim((string) $request->input('username', '')), 'UTF-8');
             $key = hash('sha256', $username.'|'.$request->ip());

@@ -139,11 +139,8 @@
                             Menunggu persetujuan
                         </span>
                         <h2 class="text-base sm:text-lg font-bold text-white mt-1.5">Persetujuan biaya perbaikan</h2>
-                        <p class="text-sm text-slate-200 mt-1">
-                            Estimasi biaya: <span id="persetujuanTotalBiaya" class="font-bold text-amber-300 text-base"></span>
-                        </p>
                         <p class="text-xs text-slate-400 mt-1">
-                            Berikan keputusan agar teknisi dapat melanjutkan servis.
+                            Tinjau rincian estimasi di bawah, lalu pilih keputusan Anda.
                         </p>
                     </div>
                 </div>
@@ -165,19 +162,20 @@
 
             <section id="estimateApprovalCard" class="hidden portal-feature-card rounded-2xl border border-sky-400/40 p-5 shadow-xl sm:p-6" aria-labelledby="estimateApprovalTitle">
                 <h2 id="estimateApprovalTitle" class="text-base font-extrabold text-white">Konfirmasi perubahan estimasi</h2>
-                <p class="mt-2 text-sm text-slate-200">Estimasi saat ini: <strong id="estimateCurrentDate">—</strong></p>
-                <p class="mt-1 text-sm text-slate-200">Usulan baru: <strong id="estimateProposedDate" class="text-sky-200">—</strong> <span id="estimateAdditionalDays"></span></p>
-                <p class="mt-2 text-xs text-slate-300">Alasan: <span id="estimateChangeReason"></span></p>
+                <p id="estimateCurrentRow" class="mt-2 hidden text-sm text-slate-200">Estimasi saat ini: <strong id="estimateCurrentDate"></strong></p>
+                <p id="estimateProposedRow" class="mt-1 hidden text-sm text-slate-200">Usulan baru: <strong id="estimateProposedDate" class="text-sky-200"></strong> <span id="estimateAdditionalDays"></span></p>
+                <p id="estimateChangeReasonRow" class="mt-2 hidden text-xs text-slate-300">Alasan: <span id="estimateChangeReason"></span></p>
                 <p id="estimateApprovalFeedback" class="mt-3 text-sm" role="status" aria-live="polite"></p>
                 <div id="estimateApprovalActions" class="mt-4 flex flex-col gap-3 border-t border-slate-600 pt-4 sm:flex-row">
-                    <x-ui.button type="button" class="estimate-decision flex-1" variant="success" onclick="submitEstimateDecision('approved')">Setujui perubahan</x-ui.button>
-                    <x-ui.button type="button" class="estimate-decision flex-1" variant="danger" onclick="submitEstimateDecision('rejected')">Tolak perubahan</x-ui.button>
+                    <x-ui.button type="button" class="estimate-decision flex-1" variant="success" onclick="submitEstimateDecision('approved')">Setuju</x-ui.button>
+                    <x-ui.button type="button" class="estimate-decision flex-1" variant="danger" onclick="submitEstimateDecision('rejected')">Tolak</x-ui.button>
                 </div>
                 <div id="estimateApprovalLoginPrompt" class="mt-4 hidden border-t border-slate-600 pt-4">
                     <p class="mb-3 text-sm text-slate-200">Masuk dengan kode akses servis untuk memberi keputusan.</p>
                     <x-ui.button type="button" id="btnEstimatePortalLogin" variant="secondary">Masuk untuk memberi keputusan</x-ui.button>
                 </div>
-                <ol id="estimateChangeHistory" class="mt-3 space-y-2 border-t border-slate-600 pt-3 text-xs text-slate-300"></ol>
+                <h3 id="estimateChangeHistoryTitle" class="mt-4 hidden border-t border-slate-600 pt-3 text-xs font-bold uppercase tracking-wide text-slate-300">Riwayat perubahan estimasi</h3>
+                <ol id="estimateChangeHistory" class="mt-2 space-y-2 text-xs text-slate-300"></ol>
             </section>
 
             <!-- 1. Unit & Customer Overview Card -->
@@ -305,8 +303,8 @@
                         <tbody id="rincianBiayaTable" class="divide-y divide-slate-700/50 text-slate-200"></tbody>
                         <tfoot class="font-bold border-t">
                             <tr id="costTotalRow">
-                                <td colspan="3" class="p-3 text-right text-slate-300">Total Biaya Servis:</td>
-                                <td id="resTotalBiaya" class="p-3 text-right text-emerald-400 text-sm font-extrabold">Rp 0</td>
+                                <td id="costTotalLabel" colspan="3" class="p-3 text-right text-slate-300">Total:</td>
+                                <td id="resTotalBiaya" class="p-3 text-right text-emerald-400 text-sm font-extrabold"></td>
                             </tr>
                         </tfoot>
                     </table>
@@ -314,11 +312,11 @@
 
                 <!-- Status Pembayaran -->
                 <div id="paymentPanel" class="portal-payment-panel p-4 rounded-xl border space-y-2.5 text-xs">
-                    <div id="paymentMethodRow" class="flex justify-between items-center">
+                    <div class="flex justify-between items-center">
                         <span class="text-slate-400">Status Pembayaran:</span>
                         <x-ui.badge id="resStatusBayarBadge" tone="neutral"></x-ui.badge>
                     </div>
-                    <div class="flex justify-between items-center">
+                    <div id="paymentMethodRow" class="flex justify-between items-center">
                         <span class="text-slate-400">Metode Pembayaran:</span>
                         <span id="resMetodeBayar" class="font-semibold text-slate-200"></span>
                     </div>
@@ -716,9 +714,6 @@
             if (persetujuanCard) {
                 if (waitingForEstimateApproval) {
                     persetujuanCard.classList.remove('hidden');
-                    document.getElementById('persetujuanTotalBiaya').textContent = totalBiaya > 0
-                        ? `Rp ${totalBiaya.toLocaleString('id-ID')}`
-                        : '';
                     document.getElementById('approvalActions').classList.toggle('hidden', !unit.status_channel_key);
                     document.getElementById('approvalLoginPrompt').classList.toggle('hidden', Boolean(unit.status_channel_key));
                     approvalFeedback.classList.add('hidden');
@@ -848,7 +843,17 @@
             const showCost = hasCost && !['masuk'].includes(st);
             const costCard = document.getElementById('costCard');
             costCard.classList.toggle('hidden', !showCost);
-            document.getElementById('costTitle').textContent = isCancelled ? 'Biaya pengecekan' : 'Rincian biaya';
+            const costTitle = isCancelled
+                ? 'Biaya pengecekan'
+                : ['diperiksa', 'menunggu_persetujuan', 'menunggu persetujuan'].includes(st)
+                    ? 'Estimasi biaya'
+                    : isRepairing ? 'Biaya yang disetujui' : 'Rincian biaya final';
+            document.getElementById('costTitle').textContent = costTitle;
+            document.getElementById('costTotalLabel').textContent = isCancelled
+                ? 'Biaya pengecekan:'
+                : ['diperiksa', 'menunggu_persetujuan', 'menunggu persetujuan'].includes(st)
+                    ? 'Total estimasi:'
+                    : 'Total biaya:';
             document.getElementById('paymentPanel').classList.toggle('hidden', !showPayment || !showCost);
             document.getElementById('costTotalRow').classList.toggle('hidden', totalBiaya <= 0);
             document.getElementById('resTotalBiaya').textContent = totalBiaya > 0
@@ -1154,7 +1159,7 @@
             }
 
             const isSetuju = aksi === 'dikerjakan';
-            const statusTarget = isSetuju ? 'DIKERJAKAN' : 'BATAL';
+            const statusTarget = isSetuju ? 'dikerjakan' : 'batal';
             const buttons = [
                 document.getElementById('btnSetujui'),
                 document.getElementById('btnBatal'),

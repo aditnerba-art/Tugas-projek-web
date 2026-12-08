@@ -800,6 +800,64 @@
     color: var(--color-portal-navy) !important;
 }
 
+.portal-pelanggan #resultPage .portal-status-summary {
+    padding: 14px 16px;
+    border: 1px solid var(--color-portal-cream);
+    border-left: 4px solid var(--color-portal-navy);
+    border-radius: 12px;
+    background: var(--color-portal-page);
+    color: var(--color-portal-navy);
+    line-height: 1.55;
+}
+
+.portal-pelanggan #resultPage #lastUpdated {
+    color: var(--color-portal-muted);
+}
+
+.portal-pelanggan #resultPage .portal-detail-row {
+    padding: 11px 12px;
+    border: 1px solid var(--color-portal-cream);
+    border-radius: 10px;
+    background: var(--color-portal-page);
+    color: var(--color-portal-navy);
+}
+
+.portal-pelanggan #resultPage #unitConditionDetails > summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+}
+
+.portal-pelanggan #resultPage #unitConditionDetails > summary::marker {
+    color: var(--color-portal-navy);
+}
+
+.portal-pelanggan #resultPage .portal-whatsapp-button {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid var(--color-portal-navy);
+    border-radius: 12px;
+    padding: 10px 16px;
+    background: var(--color-portal-navy);
+    color: var(--color-portal-white) !important;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color .18s ease, transform .18s ease;
+}
+
+.portal-pelanggan #resultPage .portal-whatsapp-button:hover {
+    background: #254c70;
+    transform: translateY(-1px);
+}
+
+.portal-pelanggan #resultPage #timelineList .timeline-entry > div:nth-child(2) {
+    flex-wrap: wrap;
+}
+
 .portal-pelanggan #resultPage .portal-status[data-state="realtime"] {
     color: var(--color-portal-success) !important;
 }
@@ -948,6 +1006,14 @@
 
     .portal-pelanggan #resultPage .portal-info-grid > div {
         padding: 10px;
+    }
+
+    .portal-pelanggan #resultPage .portal-status-summary {
+        padding: 12px;
+    }
+
+    .portal-pelanggan #resultPage .portal-whatsapp-button {
+        width: 100%;
     }
 }
 

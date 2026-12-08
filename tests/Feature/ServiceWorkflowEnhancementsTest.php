@@ -196,6 +196,11 @@ class ServiceWorkflowEnhancementsTest extends TestCase
             'service_id' => $service->id,
             'approval_status' => 'cancelled',
         ]);
+        $this->assertDatabaseHas('service_status_logs', [
+            'service_id' => $service->id,
+            'status_baru' => 'batal',
+            'catatan' => 'Pelanggan menolak estimasi perbaikan melalui portal pelanggan.',
+        ]);
         $this->assertDatabaseHas('activity_logs', [
             'aksi' => 'pengembalian_stok',
             'subjek' => 'sparepart:'.$part->id,
@@ -222,7 +227,7 @@ class ServiceWorkflowEnhancementsTest extends TestCase
 
         $this->postJson('/api/customer/approval', [
             'service_id' => $service->id,
-            'status_baru' => 'DIKERJAKAN',
+            'status_baru' => 'dikerjakan',
         ])->assertOk()->assertJsonPath('data.status_baru', 'dikerjakan');
 
         $this->assertSame('dikerjakan', $service->fresh()->status);
@@ -231,6 +236,22 @@ class ServiceWorkflowEnhancementsTest extends TestCase
             'status_baru' => 'dikerjakan',
             'catatan' => 'Pelanggan menyetujui estimasi perbaikan sebesar Rp 100.000.',
         ]);
+    }
+
+    public function test_public_tracking_link_returns_not_modified_until_service_changes(): void
+    {
+        $service = $this->service(['status' => 'masuk']);
+        $url = '/api/tracking-link/'.$service->tracking_key;
+        $initial = $this->getJson($url)->assertOk();
+        $etag = $initial->headers->get('ETag');
+
+        $this->assertNotEmpty($etag);
+        $this->getJson($url, ['If-None-Match' => $etag])->assertStatus(304);
+
+        $service->forceFill(['status' => 'diperiksa'])->save();
+        $this->getJson($url, ['If-None-Match' => $etag])
+            ->assertOk()
+            ->assertJsonPath('data.unit.status', 'diperiksa');
     }
 
     public function test_technician_can_add_multiple_spareparts_atomically_and_cancel_an_unneeded_item(): void
