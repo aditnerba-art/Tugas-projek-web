@@ -518,6 +518,9 @@
                     }
                     throw new Error(loginResult.message || 'Nama dan kode akses tidak cocok. Periksa kembali keduanya.');
                 }
+                const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+                if (!loginResult.csrf_token) throw new Error('Sesi masuk tidak dapat diperbarui. Muat ulang halaman dan coba kembali.');
+                if (csrfMeta) csrfMeta.content = loginResult.csrf_token;
 
                 const dataRes = await fetch(window.customerApiUrls.me, {
                     headers: { 'Accept': 'application/json' }
@@ -1187,7 +1190,7 @@
             try {
                 const response = await fetch(window.customerApiUrls.approval, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         status_baru: statusTarget,
                         service_id: currentServiceData.id,
@@ -1259,7 +1262,7 @@
             try {
                 const response = await fetch(window.customerApiUrls.estimateApproval, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
                     body: JSON.stringify({ estimate_change_id: change.id, decision }),
                 });
                 const result = await response.json();

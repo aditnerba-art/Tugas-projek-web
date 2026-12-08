@@ -1472,7 +1472,10 @@ class ApiController extends Controller
         $request->session()->put('customer_service_id', $token->service_id);
         $request->session()->put('customer_session_hash', hash('sha256', $session));
 
-        return response()->json(['status' => 'success']);
+        return response()->json([
+            'status' => 'success',
+            'csrf_token' => csrf_token(),
+        ]);
     }
 
     public function customerMe(Request $request): JsonResponse

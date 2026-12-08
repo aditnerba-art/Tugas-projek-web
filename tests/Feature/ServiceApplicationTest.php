@@ -56,8 +56,12 @@ class ServiceApplicationTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.unit.no_nota', $service->no_nota);
         auth()->logout();
-        $this->postJson('/api/customer/login', ['kode_akses' => $code, 'customer_name' => 'Pelanggan Tes 2'])
-            ->assertOk()->assertJsonPath('status', 'success');
+        $loginResponse = $this->postJson('/api/customer/login', [
+            'kode_akses' => $code,
+            'customer_name' => 'Pelanggan Tes 2',
+        ])->assertOk()->assertJsonPath('status', 'success')
+            ->assertJsonStructure(['csrf_token']);
+        $this->assertSame(csrf_token(), $loginResponse->json('csrf_token'));
         $this->postJson('/api/customer/approval', [
             'service_id' => $service->id,
             'status_baru' => 'setuju',
