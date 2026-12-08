@@ -29,27 +29,35 @@
     <header class="portal-nav">
         <svg class="portal-nav-art" viewBox="0 0 1440 76" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <defs>
-                <pattern id="portal-circuit-pattern" width="176" height="76" patternUnits="userSpaceOnUse">
-                    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4">
-                        <path d="M0 12h12v14h9m19 0h16V13h13m-48 18h12v18h14m13-18h12v-9h12" />
-                        <rect x="21" y="18" width="19" height="19" rx="2" />
-                        <rect x="26" y="23" width="9" height="9" rx="1" />
-                        <path d="M25 15v3m5-3v3m5-3v3m-10 19v3m5-3v3m5-3v3m-17-12h3m19 0h3m-22 5h-3m22 0h3" />
-                        <path d="M77 14h12v7m0 12v8h-9m-8-27v6m12 13v8m-7-27v6" />
-                        <path d="m85 21 3 2-3 2 3 2-3 2" />
-                        <rect x="104" y="13" width="16" height="10" rx="2" />
-                        <path d="M112 23v9m-5-9v5h-8v18h9m7-23v5h13v-9h8m-29 25h8v12h18m4-18h-9v10m-5-29v5m5-5v5" />
-                        <circle cx="139" cy="19" r="3" />
-                        <circle cx="113" cy="56" r="3" />
-                        <path d="M143 50h14v-9h19m-63 18v12h17m-53-4h18v-9h13m20-5h12v9h12" />
-                        <rect x="42" y="53" width="12" height="9" rx="2" />
-                        <path d="M45 51v-3m6 3v-3m-6 17v3m6-3v3M5 61h14v-8h8m29 5h13v12h9" />
+                <pattern id="portal-circuit-pattern" width="238" height="76" patternUnits="userSpaceOnUse">
+                    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                        <path stroke-width="1.5" d="M-8 14h14v13c0 8 9 9 17 9m-6 13h20l9-10h18m-18-32v9h13m18 34h17c9 0 6-14 17-14h7" />
+                        <path stroke-width="1.1" d="M69-6v15c0 9 12 7 12 17v9c0 6-8 9-8 16v17m-18-31h13m-3 13H52m44-20h15l8-8h18" />
+                        <path stroke-width="1.4" d="M127 3c-2 9 13 9 13 18v8h12m-5 8h-17v13c0 8 9 9 17 9h13m23-44h14v15m-4 17h17" />
+                        <path stroke-width="1.2" d="M183-5v14c0 7-11 8-11 16v9c0 8 13 7 13 15v20m-37-26h13m22-2h18v-9h20m-48 21h16" />
+                        <g transform="rotate(-11 35 38)">
+                            <rect x="25" y="28" width="20" height="20" rx="3" stroke-width="1.6" />
+                            <rect x="30" y="33" width="10" height="10" rx="1" stroke-width="1.1" />
+                            <path stroke-width="1.2" d="M29 25v3m6-3v3m6-3v3m-12 20v3m6-3v3m6-3v3m-13-13h3m20 0h3" />
+                        </g>
+                        <g transform="rotate(18 105 53)">
+                            <rect x="98" y="48" width="15" height="10" rx="2" stroke-width="1.3" />
+                            <path stroke-width="1.1" d="M102 46v-3m7 3v-3m-7 17v3m7-3v3" />
+                        </g>
+                        <g transform="rotate(-16 162 21)">
+                            <rect x="155" y="14" width="16" height="14" rx="2" stroke-width="1.4" />
+                            <path stroke-width="1.1" d="M159 11v3m8-3v3m-8 14v4m8-4v4m-7-10h4m-2-2v4" />
+                        </g>
+                        <path stroke-width="1.4" d="m75 24 4-3 4 3-4 3 4 3-4 3m95 23 5-4 5 4-5 4 5 4" />
+                        <circle cx="12" cy="60" r="3" stroke-width="1.3" />
+                        <circle cx="137" cy="67" r="2.5" stroke-width="1.3" />
+                        <circle cx="218" cy="12" r="3.5" stroke-width="1.3" />
                     </g>
                     <g fill="currentColor">
-                        <circle cx="12" cy="12" r="1.8" />
-                        <circle cx="72" cy="13" r="1.8" />
-                        <circle cx="151" cy="50" r="1.8" />
-                        <circle cx="79" cy="70" r="1.8" />
+                        <circle cx="6" cy="14" r="1.8" />
+                        <circle cx="54" cy="51" r="1.7" />
+                        <circle cx="123" cy="38" r="1.8" />
+                        <circle cx="201" cy="51" r="1.8" />
                     </g>
                 </pattern>
             </defs>
