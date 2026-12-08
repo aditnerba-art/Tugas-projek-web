@@ -321,7 +321,7 @@
                         <span id="resMetodeBayar" class="font-semibold text-slate-200"></span>
                     </div>
                     <div id="row_dp" class="flex justify-between items-center hidden">
-                        <span class="text-slate-400">Uang Muka (DP) Dibayar:</span>
+                        <span class="text-slate-400">Jumlah dibayar:</span>
                         <span id="resDP" class="font-bold text-blue-400"></span>
                     </div>
                     <div id="row_sisa" class="flex justify-between items-center hidden">
@@ -842,7 +842,7 @@
             warrantyRow.classList.toggle('hidden', st !== 'diambil' || (!warrantyExpiry && warrantyDays <= 0));
             document.getElementById('warrantyDetails').textContent = warrantyExpiry
                 ? `${warrantyDays > 0 ? `${warrantyDays} hari · ` : ''}${unit.warranty_active ? 'berlaku sampai' : 'berakhir pada'} ${warrantyExpiry}`
-                : `${warrantyDays} hari setelah unit diambil`;
+                : warrantyDays > 0 ? `${warrantyDays} hari setelah unit diambil` : '';
 
             const whatsappNumber = String(window.customerPortalSettings.whatsapp || '').replace(/\D/g, '').replace(/^0/, '62');
             const customerWhatsApp = document.getElementById('customerWhatsApp');
@@ -948,6 +948,10 @@
             if (unit.status_pembayaran === 'lunas') {
                 payBadge.className = 'ui-badge bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
                 payBadge.innerText = '✅ Lunas';
+                if (paidAmount > 0) {
+                    rowDp.classList.remove('hidden');
+                    document.getElementById('resDP').innerText = `Rp ${paidAmount.toLocaleString('id-ID')}`;
+                }
                 if (Number(unit.kembalian || 0) > 0) {
                     rowKembalian.classList.remove('hidden');
                     document.getElementById('resKembalian').innerText = `Rp ${Number(unit.kembalian).toLocaleString('id-ID')}`;
