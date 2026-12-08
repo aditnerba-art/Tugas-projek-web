@@ -185,6 +185,57 @@
     transition: transform .24s ease, box-shadow .24s ease;
 }
 
+.portal-pelanggan .portal-theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    margin-left: auto;
+    border: 1px solid rgb(255 255 255 / 30%);
+    border-radius: 9999px;
+    padding: 8px 13px;
+    background: rgb(255 255 255 / 10%);
+    color: var(--color-portal-white) !important;
+    font-family: var(--font-portal-display) !important;
+    font-size: .75rem;
+    font-weight: 700;
+    line-height: 1;
+    transition: background-color .18s ease, border-color .18s ease;
+}
+
+.portal-pelanggan .portal-theme-toggle:hover {
+    border-color: rgb(255 255 255 / 55%);
+    background: rgb(255 255 255 / 18%);
+}
+
+.portal-pelanggan .portal-theme-toggle:focus-visible {
+    outline: 3px solid var(--color-portal-cream);
+    outline-offset: 3px;
+}
+
+.portal-pelanggan .portal-theme-icon {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 17px;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+}
+
+.portal-pelanggan .portal-theme-icon--sun {
+    display: none;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan .portal-theme-icon--moon {
+    display: none;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan .portal-theme-icon--sun {
+    display: block;
+}
+
 .portal-pelanggan .portal-brand:focus-visible {
     border-radius: 8px;
     outline: 3px solid var(--color-portal-cream);
@@ -1139,6 +1190,25 @@
         padding-inline: 16px;
     }
 
+    .portal-pelanggan .portal-nav {
+        padding-inline: 12px;
+    }
+
+    .portal-pelanggan .portal-brand {
+        gap: 8px;
+        font-size: .9rem;
+    }
+
+    .portal-pelanggan .portal-brand-logo {
+        width: 48px;
+    }
+
+    .portal-pelanggan .portal-theme-toggle {
+        gap: 6px;
+        padding-inline: 10px;
+        font-size: .68rem;
+    }
+
     .portal-pelanggan #resultPage .grid.grid-cols-5 {
         gap: 2px;
     }
@@ -1147,6 +1217,227 @@
         font-size: 10px;
         overflow-wrap: anywhere;
     }
+}
+
+html[data-portal-theme="dark"] {
+    color-scheme: dark;
+    --color-portal-page: #101923;
+    --color-portal-white: #1b2a39;
+    --color-portal-cream: #304357;
+    --shadow-portal-card: 0 12px 32px rgb(0 0 0 / 28%);
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan {
+    background:
+        radial-gradient(circle at 12% 8%, rgb(85 119 151 / 12%), transparent 18rem),
+        radial-gradient(circle at 88% 92%, rgb(48 67 87 / 38%), transparent 22rem),
+        var(--color-portal-page) !important;
+    color: #e7edf3 !important;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan .portal-nav-art {
+    color: #e8ddc8;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan .login-card,
+html[data-portal-theme="dark"] .portal-pelanggan .ui-card,
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage .portal-feature-card:not(.portal-welcome-card),
+html[data-portal-theme="dark"] .portal-pelanggan dialog {
+    border-color: #304357 !important;
+    background: #1b2a39 !important;
+    color: #e7edf3 !important;
+    box-shadow: var(--shadow-portal-card) !important;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan .login-card .login-card-heading {
+    border-color: #304357;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan .login-intro h1,
+html[data-portal-theme="dark"] .portal-pelanggan .login-card h2,
+html[data-portal-theme="dark"] .portal-pelanggan .login-card label,
+html[data-portal-theme="dark"] .portal-pelanggan .ui-label,
+html[data-portal-theme="dark"] .portal-pelanggan .login-intro > p,
+html[data-portal-theme="dark"] .portal-pelanggan .login-card .field-help,
+html[data-portal-theme="dark"] .portal-pelanggan .login-card .ui-help,
+html[data-portal-theme="dark"] .portal-pelanggan .login-support,
+html[data-portal-theme="dark"] .portal-pelanggan .login-support strong {
+    color: #e7edf3 !important;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan .login-support {
+    background: #25384b;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan .login-support-mark,
+html[data-portal-theme="dark"] .portal-pelanggan .login-benefit-number,
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage .portal-card-icon,
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage .portal-welcome-mark {
+    border-color: #40576d !important;
+    background: #25384b !important;
+    color: #e8ddc8 !important;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan .login-card input,
+html[data-portal-theme="dark"] .portal-pelanggan .ui-input {
+    border-color: #465d72 !important;
+    background: #111d29 !important;
+    color: #f1f5f9 !important;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan .login-card input::placeholder {
+    color: #9eacba !important;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan .ui-button--secondary,
+html[data-portal-theme="dark"] .portal-pelanggan .ui-button--secondary:hover:not(:disabled),
+html[data-portal-theme="dark"] .portal-pelanggan .ui-badge,
+html[data-portal-theme="dark"] .portal-pelanggan .ui-badge--neutral {
+    border-color: #e8ddc8 !important;
+    background: #e8ddc8 !important;
+    color: #19324d !important;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage .portal-feature-card [class~="text-slate-100"],
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage .portal-feature-card [class~="text-slate-200"],
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage .portal-feature-card [class~="text-slate-300"],
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage .portal-feature-card [class~="text-slate-400"],
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage .portal-feature-card [class~="text-slate-500"],
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage .portal-feature-card h2,
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage .portal-feature-card h3,
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage #persetujuanCard h2,
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage #persetujuanCard [class~="text-amber-100"],
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage #persetujuanCard [class~="text-amber-300"] {
+    color: #e7edf3 !important;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan [class~="text-slate-100"],
+html[data-portal-theme="dark"] .portal-pelanggan [class~="text-slate-200"],
+html[data-portal-theme="dark"] .portal-pelanggan [class~="text-slate-300"],
+html[data-portal-theme="dark"] .portal-pelanggan [class~="text-slate-400"],
+html[data-portal-theme="dark"] .portal-pelanggan [class~="text-slate-500"],
+html[data-portal-theme="dark"] .portal-pelanggan [class~="text-blue-200"],
+html[data-portal-theme="dark"] .portal-pelanggan [class~="text-blue-400"],
+html[data-portal-theme="dark"] .portal-pelanggan [class~="text-sky-200"] {
+    color: #c8d4df !important;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan [class~="text-emerald-200"],
+html[data-portal-theme="dark"] .portal-pelanggan [class~="text-emerald-300"],
+html[data-portal-theme="dark"] .portal-pelanggan [class~="text-emerald-400"] {
+    color: #86efac !important;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan [class~="text-rose-200"],
+html[data-portal-theme="dark"] .portal-pelanggan [class~="text-rose-300"],
+html[data-portal-theme="dark"] .portal-pelanggan [class~="text-rose-400"] {
+    color: #fca5a5 !important;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan [class~="text-amber-100"],
+html[data-portal-theme="dark"] .portal-pelanggan [class~="text-amber-300"] {
+    color: #fcd34d !important;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage .portal-info-grid,
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage .portal-info-grid > div,
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage .portal-payment-panel,
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage [class~="bg-slate-900/60"],
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage [class~="bg-slate-900/80"],
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage [class~="bg-slate-900/90"],
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage #approvalCostBreakdown,
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage .portal-estimate-grid > p,
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage .portal-detail-row {
+    border-color: #304357 !important;
+    background: #25384b !important;
+    color: #e7edf3 !important;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage .portal-info-grid > div > span,
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage #lastUpdated,
+html[data-portal-theme="dark"] .portal-pelanggan .ui-help {
+    color: #b8c5d2 !important;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage .portal-status-summary {
+    border-color: #40566b;
+    border-left-color: #e8ddc8;
+    background: #25384b;
+    color: #e7edf3;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage .portal-status {
+    color: #d7e0e8 !important;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage .portal-status[data-state="realtime"] {
+    color: #86efac !important;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage .portal-status[data-state="offline"],
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage .portal-status[data-state="session-expired"] {
+    color: #fca5a5 !important;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage table,
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage th,
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage td {
+    color: #e7edf3 !important;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage table thead,
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage table tfoot,
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage table tbody tr:hover {
+    border-color: #304357 !important;
+    background: #25384b !important;
+    color: #e7edf3 !important;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage .grid.grid-cols-5 > div > div:not(.bg-blue-600) {
+    border-color: #1b2a39;
+    background: #304357 !important;
+    color: #d7e0e8 !important;
+    box-shadow: 0 0 0 1px #304357;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan .ui-alert--info {
+    border-color: #40566b !important;
+    background: #25384b !important;
+    color: #e7edf3 !important;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan .ui-alert--error {
+    border-color: rgb(252 165 165 / 40%) !important;
+    background: rgb(127 29 29 / 24%) !important;
+    color: #fca5a5 !important;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan #resultPage #persetujuanCard {
+    border-color: #725d31 !important;
+    background: #2a2a27 !important;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan .photo-trigger {
+    border-color: #40566b !important;
+    background: #25384b !important;
+    color: #e7edf3 !important;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan .photo-skeleton {
+    background: linear-gradient(100deg, #25384b 30%, #304357 50%, #25384b 70%);
+    background-size: 200% 100%;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan dialog {
+    border-color: #40566b;
+    background: #1b2a39;
+    color: #e7edf3;
+}
+
+html[data-portal-theme="dark"] .portal-pelanggan :focus-visible,
+html[data-portal-theme="dark"] .portal-pelanggan .ui-input:focus-visible,
+html[data-portal-theme="dark"] .portal-pelanggan .login-card input:focus-visible {
+    outline-color: #e8ddc8 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
