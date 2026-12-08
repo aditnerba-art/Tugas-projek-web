@@ -272,7 +272,142 @@
 }
 
 .portal-pelanggan .login-card {
-    padding: clamp(20px, 4vw, 28px);
+    position: relative;
+    overflow: hidden;
+    padding: clamp(22px, 4vw, 32px);
+    border-radius: 22px;
+    background:
+        radial-gradient(circle at 100% 0, rgb(232 221 200 / 28%), transparent 12rem),
+        var(--color-portal-white) !important;
+    box-shadow: 0 24px 60px rgb(25 50 77 / 12%), 0 3px 10px rgb(25 50 77 / 5%) !important;
+}
+
+.portal-pelanggan .login-card::before {
+    position: absolute;
+    top: 0;
+    right: 24px;
+    left: 24px;
+    height: 4px;
+    border-radius: 0 0 8px 8px;
+    background: linear-gradient(90deg, var(--color-portal-navy), #5f83a5 58%, #d7b87d);
+    content: "";
+}
+
+.portal-pelanggan .login-card-heading {
+    margin-bottom: 22px;
+}
+
+.portal-pelanggan .login-card-mark {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 16px;
+}
+
+.portal-pelanggan .login-card-icon {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border: 1px solid rgb(255 255 255 / 16%);
+    border-radius: 14px;
+    background: linear-gradient(145deg, #254b70, var(--color-portal-navy));
+    box-shadow: 0 7px 16px rgb(25 50 77 / 20%);
+    color: #fff;
+}
+
+.portal-pelanggan .login-card-icon svg {
+    width: 23px;
+    height: 23px;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+}
+
+.portal-pelanggan .login-card-kicker {
+    color: #6b7890;
+    font-family: var(--font-portal-display);
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+}
+
+.portal-pelanggan .login-card-heading h2 {
+    margin: 0;
+    font-size: 1.5rem;
+    letter-spacing: -.025em;
+}
+
+.portal-pelanggan .login-card .card-description {
+    margin: 5px 0 0;
+    font-size: .92rem;
+}
+
+.portal-pelanggan .login-card input {
+    background-color: #fffefa !important;
+    box-shadow: inset 0 1px 2px rgb(25 50 77 / 3%);
+}
+
+.portal-pelanggan .login-card #loginBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 50px;
+    margin-top: 4px;
+    background: linear-gradient(100deg, #19324d, #274c70) !important;
+    box-shadow: 0 8px 18px rgb(25 50 77 / 18%) !important;
+    transition: box-shadow .2s ease, background .2s ease;
+}
+
+.portal-pelanggan .login-card #loginBtn:hover:not(:disabled) {
+    background: linear-gradient(100deg, #254b70, #315c83) !important;
+    box-shadow: 0 10px 22px rgb(25 50 77 / 24%) !important;
+}
+
+.portal-pelanggan .login-btn-arrow {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+    transition: transform .2s ease;
+}
+
+.portal-pelanggan .login-card #loginBtn:hover:not(:disabled) .login-btn-arrow {
+    transform: translateX(3px);
+}
+
+.portal-pelanggan .login-support {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 18px 0 0;
+    padding-top: 15px;
+    border-top: 1px solid var(--color-portal-cream);
+    font-size: .82rem;
+}
+
+.portal-pelanggan .login-support strong {
+    color: var(--color-portal-navy);
+    font-weight: 700;
+}
+
+.portal-pelanggan .login-support-mark {
+    display: grid;
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--color-portal-cream);
+    color: var(--color-portal-navy);
+    font-family: var(--font-portal-display);
+    font-size: .75rem;
+    font-weight: 700;
 }
 
 .portal-pelanggan .login-card h2,

@@ -43,8 +43,19 @@
             </section>
 
             <x-ui.card class="login-card" aria-labelledby="loginTitle">
-                <h2 id="loginTitle">Masuk ke portal</h2>
-                <p class="card-description">Gunakan nama dan kode akses dari bengkel.</p>
+                <div class="login-card-heading">
+                    <div class="login-card-mark">
+                        <span class="login-card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <rect x="3" y="4" width="18" height="13" rx="2"></rect>
+                                <path d="M8 21h8m-4-4v4m-4-9 2.5 2.5L16 9"></path>
+                            </svg>
+                        </span>
+                        <span class="login-card-kicker">Portal pelanggan</span>
+                    </div>
+                    <h2 id="loginTitle">Cek status servis</h2>
+                    <p class="card-description">Masuk dengan nama dan kode akses.</p>
+                </div>
                 <x-ui.alert id="loginContext" tone="info" class="hidden" role="status" aria-live="polite"></x-ui.alert>
                 <p id="portalLoadStatus" class="portal-status hidden" role="status" aria-live="polite">Memeriksa sesi tersimpan…</p>
                 <x-ui.alert id="loginError" class="hidden" role="alert" aria-live="assertive"></x-ui.alert>
@@ -52,7 +63,6 @@
                     <x-ui.input
                         id="loginName"
                         label="Nama pelanggan"
-                        help="Ketik nama yang digunakan saat servis didaftarkan."
                         name="customer_name"
                         placeholder="Nama sesuai data servis"
                         autocomplete="name"
@@ -63,7 +73,7 @@
                     <x-ui.input
                         id="loginToken"
                         label="Kode akses pelanggan"
-                        help="Masukkan 5 angka."
+                        help="Kode 5 angka dari bengkel."
                         name="token"
                         placeholder="Contoh: 01234"
                         autocomplete="one-time-code"
@@ -73,9 +83,17 @@
                         enterkeyhint="go"
                         required
                     />
-                    <x-ui.button type="submit" id="loginBtn" class="w-full">Masuk & cek status servis</x-ui.button>
+                    <x-ui.button type="submit" id="loginBtn" class="w-full">
+                        Lihat status servis
+                        <svg class="login-btn-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                            <path d="M4 10h12m-5-5 5 5-5 5"></path>
+                        </svg>
+                    </x-ui.button>
                 </form>
-                <p class="login-support">Belum punya kode akses? Hubungi bengkel.</p>
+                <p class="login-support">
+                    <span class="login-support-mark" aria-hidden="true">?</span>
+                    <span>Belum punya kode akses? <strong>Hubungi bengkel.</strong></span>
+                </p>
             </x-ui.card>
         </div>
     </div>
