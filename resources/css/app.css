@@ -344,7 +344,7 @@
     text-transform: uppercase;
 }
 
-.portal-pelanggan .login-card-heading h2 {
+.portal-pelanggan .login-card .login-card-heading h2 {
     margin: 0;
     color: #fff !important;
     font-size: 1.65rem;
