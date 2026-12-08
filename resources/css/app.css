@@ -559,6 +559,12 @@
     transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease;
 }
 
+.portal-pelanggan .ui-button.hidden,
+.portal-pelanggan #loginBtn.hidden,
+.portal-pelanggan #resultPage button.ui-button.hidden {
+    display: none !important;
+}
+
 .portal-pelanggan .ui-button--primary,
 .portal-pelanggan #loginBtn,
 .portal-pelanggan .ui-button--success,
