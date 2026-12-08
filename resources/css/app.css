@@ -9,7 +9,7 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
     --font-portal-display: 'Montserrat', Arial, sans-serif;
-    --font-portal-copy: 'Lora', Georgia, 'Times New Roman', serif;
+    --font-portal-copy: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
     --color-portal-navy: #19324d;
     --color-portal-cream: #e8ddc8;
     --color-portal-page: #f5f0e6;
@@ -274,34 +274,45 @@
 .portal-pelanggan .login-card {
     position: relative;
     overflow: hidden;
-    padding: clamp(20px, 3.5vw, 26px);
+    padding: 24px;
     border-radius: 22px;
-    background:
-        radial-gradient(circle at 100% 0, rgb(232 221 200 / 28%), transparent 12rem),
-        var(--color-portal-white) !important;
-    box-shadow: 0 24px 60px rgb(25 50 77 / 12%), 0 3px 10px rgb(25 50 77 / 5%) !important;
+    background: var(--color-portal-white) !important;
+    box-shadow: 0 26px 64px rgb(25 50 77 / 14%), 0 4px 12px rgb(25 50 77 / 5%) !important;
 }
 
 .portal-pelanggan .login-card::before {
-    position: absolute;
-    top: 0;
-    right: 24px;
-    left: 24px;
-    height: 4px;
-    border-radius: 0 0 8px 8px;
-    background: linear-gradient(90deg, var(--color-portal-navy), #5f83a5 58%, #d7b87d);
-    content: "";
+    display: none;
 }
 
 .portal-pelanggan .login-card-heading {
-    margin-bottom: 16px;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin: -24px -24px 22px;
+    padding: 28px 24px 24px;
+    border-radius: 21px 21px 18px 18px;
+    background: linear-gradient(125deg, #10283f, #214a6c 72%, #315c7c);
+    color: #fff;
+}
+
+.portal-pelanggan .login-card-heading::after {
+    position: absolute;
+    z-index: -1;
+    top: -54px;
+    right: -34px;
+    width: 176px;
+    height: 176px;
+    border: 1px solid rgb(255 255 255 / 15%);
+    border-radius: 50%;
+    box-shadow: 0 0 0 16px rgb(255 255 255 / 4%), 0 0 0 34px rgb(255 255 255 / 3%);
+    content: "";
 }
 
 .portal-pelanggan .login-card-mark {
     display: flex;
     align-items: center;
     gap: 11px;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
 }
 
 .portal-pelanggan .login-card-icon {
@@ -309,11 +320,10 @@
     width: 44px;
     height: 44px;
     place-items: center;
-    border: 1px solid rgb(255 255 255 / 16%);
+    border: 1px solid rgb(255 255 255 / 25%);
     border-radius: 14px;
-    background: linear-gradient(145deg, #254b70, var(--color-portal-navy));
-    box-shadow: 0 7px 16px rgb(25 50 77 / 20%);
-    color: #fff;
+    background: rgb(255 255 255 / 12%);
+    color: #f1d68b;
 }
 
 .portal-pelanggan .login-card-icon svg {
@@ -326,7 +336,7 @@
 }
 
 .portal-pelanggan .login-card-kicker {
-    color: #6b7890;
+    color: #f1d68b;
     font-family: var(--font-portal-display);
     font-size: .68rem;
     font-weight: 700;
@@ -336,12 +346,14 @@
 
 .portal-pelanggan .login-card-heading h2 {
     margin: 0;
-    font-size: 1.5rem;
+    color: #fff !important;
+    font-size: 1.65rem;
     letter-spacing: -.025em;
 }
 
 .portal-pelanggan .login-card .card-description {
     margin: 5px 0 0;
+    color: rgb(255 255 255 / 76%) !important;
     font-size: .92rem;
 }
 
@@ -357,14 +369,15 @@
     gap: 10px;
     min-height: 50px;
     margin-top: 4px;
-    background: linear-gradient(100deg, #19324d, #274c70) !important;
-    box-shadow: 0 8px 18px rgb(25 50 77 / 18%) !important;
+    background: linear-gradient(100deg, #e5c46d, #d5ae4d) !important;
+    color: #19324d !important;
+    box-shadow: 0 9px 20px rgb(183 146 55 / 25%) !important;
     transition: box-shadow .2s ease, background .2s ease;
 }
 
 .portal-pelanggan .login-card #loginBtn:hover:not(:disabled) {
-    background: linear-gradient(100deg, #254b70, #315c83) !important;
-    box-shadow: 0 10px 22px rgb(25 50 77 / 24%) !important;
+    background: linear-gradient(100deg, #efd487, #dfbf6c) !important;
+    box-shadow: 0 11px 24px rgb(183 146 55 / 32%) !important;
 }
 
 .portal-pelanggan .login-btn-arrow {
@@ -386,8 +399,10 @@
     align-items: center;
     gap: 10px;
     margin: 14px 0 0;
-    padding-top: 12px;
-    border-top: 1px solid var(--color-portal-cream);
+    padding: 12px 12px;
+    border: 0;
+    border-radius: 12px;
+    background: #f7f4ed;
     font-size: .82rem;
 }
 
@@ -657,6 +672,16 @@
         gap: 22px;
         width: min(100%, 520px);
         padding: 28px 18px 40px;
+    }
+
+    .portal-pelanggan .login-card {
+        padding: 20px;
+    }
+
+    .portal-pelanggan .login-card-heading {
+        margin: -20px -20px 18px;
+        padding: 24px 20px 21px;
+        border-radius: 18px 18px 16px 16px;
     }
 
     .portal-pelanggan .login-intro h1 {
