@@ -104,12 +104,19 @@
 
             <!-- Header Selamat Datang -->
             <div class="portal-feature-card portal-welcome-card flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-4 border">
-                <div>
-                    <p class="text-xs text-slate-400">Selamat datang,</p>
-                    <p id="welcomeName" class="font-bold text-white text-base"></p>
+                <div class="portal-welcome-identity">
+                    <span class="portal-welcome-mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"></path>
+                        </svg>
+                    </span>
+                    <div>
+                        <p class="portal-welcome-kicker">Portal pelanggan</p>
+                        <p id="welcomeName" class="portal-welcome-name"></p>
+                    </div>
                 </div>
-                <div class="flex flex-wrap items-center gap-3">
-                    <p id="realtimeStatus" class="portal-status" role="status" aria-live="polite">Diperbarui otomatis</p>
+                <div class="portal-welcome-actions flex flex-wrap items-center gap-3">
+                    <p id="realtimeStatus" class="portal-status" role="status" aria-live="polite">Pembaruan otomatis</p>
                     <x-ui.button id="logoutBtn" variant="secondary" onclick="doLogout()">Keluar</x-ui.button>
                 </div>
             </div>
@@ -177,20 +184,20 @@
             </section>
 
             <!-- 1. Unit & Customer Overview Card -->
-            <div class="portal-feature-card rounded-2xl p-6 border shadow-xl space-y-5">
-                <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-slate-700/80 pb-4">
+            <div class="portal-feature-card portal-service-card rounded-2xl p-6 border shadow-xl space-y-5">
+                <div class="portal-ticket-header flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-slate-700/80 pb-4">
                     <div>
-                        <span class="text-[11px] text-slate-400 uppercase tracking-wider font-semibold">Nomor nota</span>
-                        <div id="resNota" class="text-xl font-mono font-extrabold text-blue-400 tracking-tight"></div>
+                        <span class="portal-ticket-label">Nomor nota</span>
+                        <div id="resNota" class="portal-ticket-number"></div>
                     </div>
                     <div class="flex items-center gap-2">
-                        <x-ui.badge id="resStatusBadge" tone="neutral" aria-live="polite"></x-ui.badge>
+                        <x-ui.badge id="resStatusBadge" class="portal-status-badge" tone="neutral" aria-live="polite"></x-ui.badge>
                     </div>
                 </div>
 
                 <!-- Progress Stepper Tracker -->
                 <div class="py-2">
-                    <div id="serviceStepper" class="grid grid-cols-5 gap-2 text-center text-xs" role="list" aria-label="Tahapan servis">
+                    <div id="serviceStepper" class="portal-stepper grid grid-cols-5 gap-2 text-center text-xs" role="list" aria-label="Tahapan servis">
                         <div id="step_masuk" class="flex flex-col items-center" role="listitem">
                             <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs mb-1 bg-slate-700 text-slate-400">1</div>
                             <span class="text-[11px] font-medium text-slate-400">Masuk</span>
@@ -237,7 +244,7 @@
 
             <x-ui.card class="portal-feature-card rounded-2xl p-6 border shadow-xl space-y-4">
                 <h2 class="text-base font-bold text-slate-100">Estimasi, garansi &amp; kondisi unit</h2>
-                <div class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+                <div class="portal-estimate-grid grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
                     <p>Estimasi biaya: <strong id="resEstimatedCost">-</strong></p>
                     <p>Estimasi selesai: <strong id="resEstimatedCompletion">-</strong></p>
                     <p>Estimasi awal: <strong id="resInitialEstimatedCompletion">-</strong></p>
@@ -368,13 +375,13 @@
             const expiredNotice = document.getElementById('sessionExpiredNotice');
             if (!expiredNotice.classList.contains('hidden') && state !== 'session-expired') return;
             const labels = {
-                realtime: 'Diperbarui otomatis · langsung',
-                polling: 'Diperbarui otomatis · tiap 12 detik',
-                offline: 'Terputus, mencoba lagi…',
+                realtime: 'Langsung diperbarui',
+                polling: 'Pembaruan otomatis',
+                offline: 'Menghubungkan…',
                 'session-expired': 'Sesi berakhir',
-                manual: 'Masuk dengan kode untuk pembaruan otomatis',
+                manual: 'Perlu masuk untuk pembaruan',
             };
-            status.textContent = labels[state] || 'Diperbarui otomatis';
+            status.textContent = labels[state] || 'Pembaruan otomatis';
             status.dataset.state = state;
             if (state === 'session-expired') {
                 document.getElementById('sessionExpiredNotice').classList.remove('hidden');
@@ -585,6 +592,8 @@
             else if (st === 'batal') badgeClass = 'bg-rose-500/20 text-rose-400 border-rose-500/30';
             else if (st === 'menunggu_sparepart' || st === 'menunggu_persetujuan' || st === 'menunggu persetujuan') badgeClass = 'bg-amber-500/20 text-amber-400 border-amber-500/30';
             statusBadge.className = `ui-badge ${badgeClass}`;
+            statusBadge.classList.add('portal-status-badge');
+            statusBadge.dataset.state = st;
             statusBadge.textContent = `${statusIcon} ${statusLabel}`;
             updateStepper(st);
 
@@ -868,6 +877,10 @@
                     currentIndex = 2; // Sedang dikerjakan menunggu sparepart
                 }
             }
+            document.getElementById('serviceStepper').style.setProperty(
+                '--step-progress',
+                `${currentIndex > 0 ? currentIndex * 20 : 0}%`,
+            );
             steps.forEach((st, idx) => {
                 const el = document.getElementById(`step_${st}`);
                 if (!el) return;

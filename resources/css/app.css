@@ -544,6 +544,148 @@
     box-shadow: none !important;
 }
 
+.portal-pelanggan #resultPage .portal-welcome-card {
+    border-color: transparent !important;
+    background: linear-gradient(110deg, #10283f, #214a6c 72%, #315c7c) !important;
+    color: #fff !important;
+    box-shadow: 0 14px 32px rgb(16 40 63 / 18%) !important;
+}
+
+.portal-pelanggan #resultPage .portal-welcome-identity,
+.portal-pelanggan #resultPage .portal-welcome-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.portal-pelanggan #resultPage .portal-welcome-mark {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    place-items: center;
+    border: 1px solid rgb(255 255 255 / 24%);
+    border-radius: 14px;
+    background: rgb(255 255 255 / 10%);
+    color: #f1d68b;
+}
+
+.portal-pelanggan #resultPage .portal-welcome-mark svg {
+    width: 21px;
+    height: 21px;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+}
+
+.portal-pelanggan #resultPage .portal-welcome-kicker {
+    margin: 0 0 2px;
+    color: rgb(255 255 255 / 70%) !important;
+    font-family: var(--font-portal-display) !important;
+    font-size: .65rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.portal-pelanggan #resultPage .portal-welcome-name {
+    margin: 0;
+    color: #fff !important;
+    font-family: var(--font-portal-display) !important;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.portal-pelanggan #resultPage #realtimeStatus {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 8px 11px;
+    border: 1px solid rgb(255 255 255 / 18%);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 8%);
+    color: #fff !important;
+    font-size: .75rem;
+}
+
+.portal-pelanggan #resultPage #realtimeStatus::before {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #e5c46d;
+    content: "";
+}
+
+.portal-pelanggan #resultPage #realtimeStatus[data-state="realtime"]::before {
+    background: #75d6a0;
+}
+
+.portal-pelanggan #resultPage #realtimeStatus[data-state="offline"]::before,
+.portal-pelanggan #resultPage #realtimeStatus[data-state="session-expired"]::before {
+    background: #f28b82;
+}
+
+.portal-pelanggan #resultPage .portal-welcome-card #logoutBtn {
+    border-color: rgb(255 255 255 / 28%) !important;
+    background: rgb(255 255 255 / 10%) !important;
+    color: #fff !important;
+}
+
+.portal-pelanggan #resultPage .portal-welcome-card #logoutBtn:hover:not(:disabled) {
+    border-color: rgb(255 255 255 / 55%) !important;
+    background: rgb(255 255 255 / 18%) !important;
+}
+
+.portal-pelanggan #resultPage .portal-service-card > .portal-ticket-header {
+    margin: -24px -24px 0;
+    padding: 20px 24px;
+    border: 0 !important;
+    border-radius: 20px 20px 15px 15px;
+    background: linear-gradient(110deg, #10283f, #214a6c 72%, #315c7c);
+}
+
+.portal-pelanggan #resultPage .portal-ticket-label {
+    color: rgb(255 255 255 / 70%) !important;
+    font-family: var(--font-portal-display);
+    font-size: .66rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.portal-pelanggan #resultPage .portal-ticket-number {
+    margin-top: 3px;
+    color: #fff !important;
+    font-family: var(--font-portal-display);
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: .025em;
+}
+
+.portal-pelanggan #resultPage .portal-status-badge {
+    border-color: transparent !important;
+    background: #eaf1f8 !important;
+    color: #234b70 !important;
+}
+
+.portal-pelanggan #resultPage .portal-status-badge[data-state="selesai"],
+.portal-pelanggan #resultPage .portal-status-badge[data-state="diambil"] {
+    background: #e8f5ed !important;
+    color: #28734e !important;
+}
+
+.portal-pelanggan #resultPage .portal-status-badge[data-state="batal"] {
+    background: #fbecec !important;
+    color: #a33b3b !important;
+}
+
+.portal-pelanggan #resultPage .portal-status-badge[data-state^="menunggu"] {
+    background: #fbf3dd !important;
+    color: #8a5a13 !important;
+}
+
 .portal-pelanggan #resultPage .portal-feature-card::before,
 .portal-pelanggan #resultPage .portal-feature-card::after {
     display: none;
@@ -578,6 +720,76 @@
     border-color: var(--color-portal-navy);
     background: var(--color-portal-navy) !important;
     color: var(--color-portal-white) !important;
+}
+
+.portal-pelanggan #resultPage .portal-stepper {
+    position: relative;
+    isolation: isolate;
+}
+
+.portal-pelanggan #resultPage .portal-stepper::before,
+.portal-pelanggan #resultPage .portal-stepper::after {
+    position: absolute;
+    z-index: -1;
+    top: 17px;
+    left: 10%;
+    height: 3px;
+    border-radius: 999px;
+    content: "";
+}
+
+.portal-pelanggan #resultPage .portal-stepper::before {
+    width: 80%;
+    background: #e7ebf0;
+}
+
+.portal-pelanggan #resultPage .portal-stepper::after {
+    width: var(--step-progress, 0%);
+    background: linear-gradient(90deg, #315c7c, #d5ae4d);
+    transition: width .3s ease;
+}
+
+.portal-pelanggan #resultPage .portal-stepper > [role="listitem"] {
+    position: relative;
+    z-index: 1;
+}
+
+.portal-pelanggan #resultPage .portal-stepper > [role="listitem"] > div {
+    width: 38px;
+    height: 38px;
+    border: 3px solid #fff;
+    box-shadow: 0 2px 9px rgb(25 50 77 / 12%);
+}
+
+.portal-pelanggan #resultPage .portal-info-grid {
+    border-color: #e1e8ef !important;
+    background: #f5f8fb !important;
+}
+
+.portal-pelanggan #resultPage .portal-info-grid > div {
+    padding: 12px;
+    border: 1px solid #e4eaf0 !important;
+    border-radius: 12px;
+    background: #fff !important;
+}
+
+.portal-pelanggan #resultPage .portal-info-grid > div > span {
+    color: #718096 !important;
+    font-size: .7rem;
+    font-weight: 600;
+}
+
+.portal-pelanggan #resultPage .portal-estimate-grid > p {
+    margin: 0;
+    padding: 12px;
+    border: 1px solid #e4eaf0;
+    border-radius: 12px;
+    background: #f7f9fb;
+    line-height: 1.55;
+}
+
+.portal-pelanggan #resultPage .portal-estimate-grid strong {
+    color: var(--color-portal-navy);
 }
 
 .portal-pelanggan #resultPage .portal-status {
@@ -707,6 +919,31 @@
 
     .portal-pelanggan #resultPage .portal-feature-card > .border-b {
         padding-bottom: 10px;
+    }
+
+    .portal-pelanggan #resultPage .portal-service-card > .portal-ticket-header {
+        margin: -14px -14px 0;
+        padding: 16px 14px;
+        border-radius: 12px;
+    }
+
+    .portal-pelanggan #resultPage .portal-welcome-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .portal-pelanggan #resultPage #realtimeStatus {
+        max-width: calc(100% - 88px);
+        padding: 7px 9px;
+        font-size: .68rem;
+    }
+
+    .portal-pelanggan #resultPage .portal-info-grid {
+        padding: 10px;
+    }
+
+    .portal-pelanggan #resultPage .portal-info-grid > div {
+        padding: 10px;
     }
 }
 
