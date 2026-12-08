@@ -1373,6 +1373,22 @@
                         const tracked = await response.json();
                         if (response.ok && tracked.status === 'success') {
                             window.trackingServiceId = tracked.data.unit.id;
+                            try {
+                                const sessionResponse = await fetch(window.customerApiUrls.me);
+                                if (sessionResponse.ok) {
+                                    const sessionResult = await sessionResponse.json();
+                                    if (
+                                        sessionResult.status === 'success'
+                                        && Number(sessionResult.data.unit.id) === Number(tracked.data.unit.id)
+                                    ) {
+                                        sessionStorage.setItem(customerSessionFlag, '1');
+                                        tampilkanHasil(sessionResult.data);
+                                        return;
+                                    }
+                                }
+                            } catch (sessionError) {
+                                console.error('Gagal memulihkan sesi portal pelanggan', sessionError);
+                            }
                             tampilkanHasil(tracked.data);
                             return;
                         }
