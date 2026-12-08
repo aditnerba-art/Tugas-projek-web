@@ -337,6 +337,16 @@
 
     <script>
         window.initialTrackingKey = @json($trackingKey ?? null);
+        window.customerApiUrls = {
+            login: @json(url('/api/customer/login')),
+            me: @json(url('/api/customer/me')),
+            logout: @json(url('/api/customer/logout')),
+            statusUpdates: @json(url('/api/customer/status-updates')),
+            approval: @json(url('/api/customer/approval')),
+            estimateApproval: @json(url('/api/customer/estimate-approval')),
+            tracking: @json(url('/api/tracking')),
+            trackingLink: @json(url('/api/tracking-link')),
+        };
         let currentServiceData = null;
         let pendingApprovalAction = null;
         const customerSessionFlag = 'teckfo.customer-session-active';
@@ -416,7 +426,7 @@
             btnLabel.textContent = 'Memverifikasi…';
             setLoginMessage('');
             try {
-                const loginRes = await fetch('/api/customer/login', {
+                const loginRes = await fetch(window.customerApiUrls.login, {
                     method: 'POST',
                     headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
                     body: JSON.stringify({ token, customer_name: customerName })
@@ -433,13 +443,13 @@
                     throw new Error(loginResult.message || 'Nama dan kode akses tidak cocok. Periksa kembali keduanya.');
                 }
 
-                const dataRes = await fetch('/api/customer/me', {
+                const dataRes = await fetch(window.customerApiUrls.me, {
                     headers: { 'Accept': 'application/json' }
                 });
                 const dataResult = await dataRes.json();
                 if (!dataRes.ok) throw new Error(dataResult.message || 'Data servis tidak dapat dimuat.');
                 if (window.trackingServiceId && Number(dataResult.data.unit.id) !== Number(window.trackingServiceId)) {
-                    await fetch('/api/customer/logout', { method: 'POST' });
+                    await fetch(window.customerApiUrls.logout, { method: 'POST' });
                     throw new Error('Kode akses tersebut bukan untuk servis pada tautan ini. Periksa kembali kode yang diberikan bengkel.');
                 }
                 sessionStorage.setItem(customerSessionFlag, '1');
@@ -462,7 +472,7 @@
             window.customerRealtimeKey = null;
             sessionStorage.removeItem(customerSessionFlag);
             try {
-                await fetch('/api/customer/logout', { method: 'POST' });
+                await fetch(window.customerApiUrls.logout, { method: 'POST' });
             } catch (error) {
                 console.error('Sesi portal gagal ditutup di server', error);
             }
@@ -769,7 +779,7 @@
                     if (update?.data?.unit) {
                         tampilkanHasil(update.data);
                     } else if (source === 'reverb') {
-                        fetch('/api/customer/me')
+                        fetch(window.customerApiUrls.me)
                             .then(response => {
                                 if (response.status === 401) {
                                     setRealtimeStatus('session-expired');
@@ -786,7 +796,7 @@
                                 console.error('Gagal memperbarui status servis', error);
                             });
                     }
-                }, setRealtimeStatus);
+                }, setRealtimeStatus, window.customerApiUrls.statusUpdates);
             } else if (!unit.status_channel_key) {
                 setRealtimeStatus('manual');
             }
@@ -932,7 +942,7 @@
             tampilkanFeedbackPersetujuan('Mengirim keputusan Anda…');
 
             try {
-                const response = await fetch('/api/customer/approval', {
+                const response = await fetch(window.customerApiUrls.approval, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -955,7 +965,7 @@
                 tampilkanFeedbackPersetujuan(isSetuju
                     ? 'Terima kasih, persetujuan Anda sudah diterima bengkel.'
                     : 'Permintaan pembatalan servis sudah dikirim ke bengkel.');
-                const reload = await fetch('/api/customer/me');
+                const reload = await fetch(window.customerApiUrls.me);
                 if (reload.status === 401) {
                     setRealtimeStatus('session-expired');
                     return;
@@ -983,7 +993,7 @@
             feedback.className = 'mt-3 text-sm text-slate-200';
             feedback.textContent = 'Menyimpan keputusan…';
             try {
-                const response = await fetch('/api/customer/estimate-approval', {
+                const response = await fetch(window.customerApiUrls.estimateApproval, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ estimate_change_id: change.id, decision }),
@@ -998,7 +1008,7 @@
 
                 feedback.className = 'mt-3 text-sm font-semibold text-emerald-300';
                 feedback.textContent = result.message;
-                const reload = await fetch('/api/customer/me');
+                const reload = await fetch(window.customerApiUrls.me);
                 if (reload.status === 401) {
                     setRealtimeStatus('session-expired');
                     return;
@@ -1079,7 +1089,7 @@
             try {
                 if (window.initialTrackingKey) {
                     try {
-                        const response = await fetch(`/api/tracking-link/${encodeURIComponent(window.initialTrackingKey)}`);
+                        const response = await fetch(`${window.customerApiUrls.trackingLink}/${encodeURIComponent(window.initialTrackingKey)}`);
                         const tracked = await response.json();
                         if (response.ok && tracked.status === 'success') {
                             window.trackingServiceId = tracked.data.unit.id;
@@ -1096,7 +1106,7 @@
                 }
 
                 try {
-                    const response = await fetch('/api/customer/me');
+                    const response = await fetch(window.customerApiUrls.me);
                     if (response.ok) {
                         const result = await response.json();
                         if (result.status === 'success') {
@@ -1116,7 +1126,7 @@
                 const storedNota = sessionStorage.getItem('pelanggan_nota');
                 if (storedNota) {
                     try {
-                        const response = await fetch(`/api/tracking/${encodeURIComponent(storedNota)}`);
+                        const response = await fetch(`${window.customerApiUrls.tracking}/${encodeURIComponent(storedNota)}`);
                         if (response.ok) {
                             const result = await response.json();
                             if (result.status === 'success') {

@@ -107,10 +107,10 @@ window.ServiceRealtime = {
             });
     },
 
-    startCustomer(channelKey, onUpdate, onConnectionChange) {
+    startCustomer(channelKey, onUpdate, onConnectionChange, endpoint = '/api/customer/status-updates') {
         const channel = channelKey ? window.Echo?.channel(`customer-status.${channelKey}`) : null;
         return listen({
-            endpoint: '/api/customer/status-updates',
+            endpoint,
             channel,
             eventName: '.customer.status.changed',
             onUpdate,
