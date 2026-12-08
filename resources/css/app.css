@@ -274,7 +274,7 @@
 .portal-pelanggan .login-card {
     position: relative;
     overflow: hidden;
-    padding: clamp(22px, 4vw, 32px);
+    padding: clamp(20px, 3.5vw, 26px);
     border-radius: 22px;
     background:
         radial-gradient(circle at 100% 0, rgb(232 221 200 / 28%), transparent 12rem),
@@ -294,7 +294,7 @@
 }
 
 .portal-pelanggan .login-card-heading {
-    margin-bottom: 22px;
+    margin-bottom: 16px;
 }
 
 .portal-pelanggan .login-card-mark {
@@ -385,8 +385,8 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    margin: 18px 0 0;
-    padding-top: 15px;
+    margin: 14px 0 0;
+    padding-top: 12px;
     border-top: 1px solid var(--color-portal-cream);
     font-size: .82rem;
 }

@@ -59,7 +59,7 @@
                 <x-ui.alert id="loginContext" tone="info" class="hidden" role="status" aria-live="polite"></x-ui.alert>
                 <p id="portalLoadStatus" class="portal-status hidden" role="status" aria-live="polite">Memeriksa sesi tersimpan…</p>
                 <x-ui.alert id="loginError" class="hidden" role="alert" aria-live="assertive"></x-ui.alert>
-                <form id="loginForm" onsubmit="doLogin(event)" class="space-y-4">
+                <form id="loginForm" onsubmit="doLogin(event)" class="space-y-3">
                     <x-ui.input
                         id="loginName"
                         label="Nama pelanggan"
