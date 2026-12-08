@@ -143,7 +143,7 @@
     top: 50%;
     right: max(18px, calc((100% - 1120px) / 2));
     z-index: -1;
-    width: clamp(112px, 22vw, 198px);
+    width: clamp(136px, 25vw, 252px);
     height: auto;
     color: var(--color-portal-cream);
     opacity: .24;

@@ -27,7 +27,7 @@
 <body class="customer-portal portal-pelanggan min-h-screen flex flex-col font-sans">
 
     <header class="portal-nav">
-        <svg class="portal-nav-art" viewBox="0 0 220 100" fill="none" aria-hidden="true">
+        <svg class="portal-nav-art" viewBox="0 0 282 100" fill="none" aria-hidden="true">
             <rect x="12" y="10" width="102" height="64" rx="6" stroke="currentColor" stroke-width="2.5" />
             <rect x="20" y="18" width="86" height="48" rx="2" stroke="currentColor" stroke-width="1.5" />
             <path d="M52 74v10m22-10v10M44 84h38" stroke="currentColor" stroke-linecap="round" stroke-width="2.5" />
@@ -35,6 +35,13 @@
             <rect x="132" y="18" width="58" height="44" rx="4" stroke="currentColor" stroke-width="2.5" />
             <path d="M122 69h78l-8 9h-62l-8-9Z" stroke="currentColor" stroke-linejoin="round" stroke-width="2.5" />
             <path d="M150 70h22" stroke="currentColor" stroke-linecap="round" stroke-width="2" />
+            <rect x="213" y="15" width="56" height="64" rx="4" stroke="currentColor" stroke-width="2.5" />
+            <rect x="231" y="36" width="20" height="21" rx="2" stroke="currentColor" stroke-width="2" />
+            <path d="M231 41h-9V29h-4m33 12h9V28h5m-33 14h-7m27 0h7m-28 5h-8v13h-4m33-13h8v13h5m-34-5h-8m26 0h8M237 31v5m8-5v5m-8 21v5m8-5v5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" />
+            <circle cx="219" cy="22" r="1.5" fill="currentColor" />
+            <circle cx="263" cy="22" r="1.5" fill="currentColor" />
+            <circle cx="219" cy="72" r="1.5" fill="currentColor" />
+            <circle cx="263" cy="72" r="1.5" fill="currentColor" />
         </svg>
         <a class="portal-brand" href="/" aria-label="TECKFO Service - Portal Pelanggan">
             <img class="portal-brand-logo" src="{{ asset('teckfo-logo.png') }}" alt="Logo Teckfo Komputer">
