@@ -27,21 +27,33 @@
 <body class="customer-portal portal-pelanggan min-h-screen flex flex-col font-sans">
 
     <header class="portal-nav">
-        <svg class="portal-nav-art" viewBox="0 0 282 100" fill="none" aria-hidden="true">
-            <rect x="12" y="10" width="102" height="64" rx="6" stroke="currentColor" stroke-width="2.5" />
-            <rect x="20" y="18" width="86" height="48" rx="2" stroke="currentColor" stroke-width="1.5" />
-            <path d="M52 74v10m22-10v10M44 84h38" stroke="currentColor" stroke-linecap="round" stroke-width="2.5" />
-            <path d="M31 31h28m-28 8h19" stroke="currentColor" stroke-linecap="round" stroke-width="2" />
-            <rect x="132" y="18" width="58" height="44" rx="4" stroke="currentColor" stroke-width="2.5" />
-            <path d="M122 69h78l-8 9h-62l-8-9Z" stroke="currentColor" stroke-linejoin="round" stroke-width="2.5" />
-            <path d="M150 70h22" stroke="currentColor" stroke-linecap="round" stroke-width="2" />
-            <rect x="213" y="15" width="56" height="64" rx="4" stroke="currentColor" stroke-width="2.5" />
-            <rect x="231" y="36" width="20" height="21" rx="2" stroke="currentColor" stroke-width="2" />
-            <path d="M231 41h-9V29h-4m33 12h9V28h5m-33 14h-7m27 0h7m-28 5h-8v13h-4m33-13h8v13h5m-34-5h-8m26 0h8M237 31v5m8-5v5m-8 21v5m8-5v5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" />
-            <circle cx="219" cy="22" r="1.5" fill="currentColor" />
-            <circle cx="263" cy="22" r="1.5" fill="currentColor" />
-            <circle cx="219" cy="72" r="1.5" fill="currentColor" />
-            <circle cx="263" cy="72" r="1.5" fill="currentColor" />
+        <svg class="portal-nav-art" viewBox="0 0 1440 76" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+                <pattern id="portal-circuit-pattern" width="176" height="76" patternUnits="userSpaceOnUse">
+                    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4">
+                        <path d="M0 12h12v14h9m19 0h16V13h13m-48 18h12v18h14m13-18h12v-9h12" />
+                        <rect x="21" y="18" width="19" height="19" rx="2" />
+                        <rect x="26" y="23" width="9" height="9" rx="1" />
+                        <path d="M25 15v3m5-3v3m5-3v3m-10 19v3m5-3v3m5-3v3m-17-12h3m19 0h3m-22 5h-3m22 0h3" />
+                        <path d="M77 14h12v7m0 12v8h-9m-8-27v6m12 13v8m-7-27v6" />
+                        <path d="m85 21 3 2-3 2 3 2-3 2" />
+                        <rect x="104" y="13" width="16" height="10" rx="2" />
+                        <path d="M112 23v9m-5-9v5h-8v18h9m7-23v5h13v-9h8m-29 25h8v12h18m4-18h-9v10m-5-29v5m5-5v5" />
+                        <circle cx="139" cy="19" r="3" />
+                        <circle cx="113" cy="56" r="3" />
+                        <path d="M143 50h14v-9h19m-63 18v12h17m-53-4h18v-9h13m20-5h12v9h12" />
+                        <rect x="42" y="53" width="12" height="9" rx="2" />
+                        <path d="M45 51v-3m6 3v-3m-6 17v3m6-3v3M5 61h14v-8h8m29 5h13v12h9" />
+                    </g>
+                    <g fill="currentColor">
+                        <circle cx="12" cy="12" r="1.8" />
+                        <circle cx="72" cy="13" r="1.8" />
+                        <circle cx="151" cy="50" r="1.8" />
+                        <circle cx="79" cy="70" r="1.8" />
+                    </g>
+                </pattern>
+            </defs>
+            <rect width="1440" height="76" fill="url(#portal-circuit-pattern)" />
         </svg>
         <a class="portal-brand" href="/" aria-label="TECKFO Service - Portal Pelanggan">
             <img class="portal-brand-logo" src="{{ asset('teckfo-logo.png') }}" alt="Logo Teckfo Komputer">
