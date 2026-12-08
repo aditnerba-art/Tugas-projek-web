@@ -38,18 +38,13 @@
         <div class="login-layout">
             <section class="login-intro" aria-labelledby="loginIntroTitle">
                 <span class="login-eyebrow">Informasi servis Anda</span>
-                <h1 id="loginIntroTitle">Selalu tahu kabar perangkat Anda.</h1>
-                <p>Masuk dengan kode akses untuk melihat progres perbaikan, rincian biaya, dan catatan pengerjaan dalam satu tempat.</p>
-                <ul class="login-benefits" aria-label="Informasi yang tersedia di portal">
-                    <li class="login-benefit"><span class="login-benefit-number">01</span><span><strong>Pantau progres servis</strong><span>Lihat tahap pengerjaan terbaru secara berurutan.</span></span></li>
-                    <li class="login-benefit"><span class="login-benefit-number">02</span><span><strong>Periksa estimasi dan biaya</strong><span>Rincian jasa, sparepart, serta status pembayaran.</span></span></li>
-                    <li class="login-benefit"><span class="login-benefit-number">03</span><span><strong>Konfirmasi dari portal</strong><span>Setujui estimasi sebelum teknisi melanjutkan perbaikan.</span></span></li>
-                </ul>
+                <h1 id="loginIntroTitle">Pantau status servis Anda.</h1>
+                <p>Lihat progres, estimasi biaya, dan riwayat pengerjaan perangkat di satu tempat.</p>
             </section>
 
             <x-ui.card class="login-card" aria-labelledby="loginTitle">
                 <h2 id="loginTitle">Masuk ke portal</h2>
-                <p class="card-description">Masukkan nama sesuai data servis dan kode akses yang diberikan bengkel.</p>
+                <p class="card-description">Gunakan nama dan kode akses dari bengkel.</p>
                 <x-ui.alert id="loginContext" tone="info" class="hidden" role="status" aria-live="polite"></x-ui.alert>
                 <p id="portalLoadStatus" class="portal-status hidden" role="status" aria-live="polite">Memeriksa sesi tersimpan…</p>
                 <x-ui.alert id="loginError" class="hidden" role="alert" aria-live="assertive"></x-ui.alert>
@@ -68,7 +63,7 @@
                     <x-ui.input
                         id="loginToken"
                         label="Kode akses pelanggan"
-                        help="Masukkan 5 angka yang dikirim bengkel. Kode lama tetap dapat digunakan."
+                        help="Masukkan 5 angka."
                         name="token"
                         placeholder="Contoh: 01234"
                         autocomplete="one-time-code"
@@ -80,7 +75,7 @@
                     />
                     <x-ui.button type="submit" id="loginBtn" class="w-full">Masuk & cek status servis</x-ui.button>
                 </form>
-                <p class="login-support"><strong>Belum menerima kode akses?</strong><br>Hubungi bengkel tempat Anda mendaftarkan perangkat.</p>
+                <p class="login-support">Belum punya kode akses? Hubungi bengkel.</p>
             </x-ui.card>
         </div>
     </div>
@@ -239,12 +234,11 @@
             </x-ui.card>
 
             <!-- 2. Rincian Biaya -->
-            <div class="portal-feature-card rounded-2xl p-6 border shadow-xl space-y-4">
+            <div class="portal-feature-card rounded-2xl p-5 border shadow-xl space-y-3">
                 <div class="flex items-center gap-2.5 border-b border-slate-700/80 pb-3">
                     <span class="portal-card-icon p-1.5 rounded-lg text-base">💰</span>
                     <div>
-                        <h2 class="text-base font-bold text-slate-100">Rincian Detail Biaya Servis</h2>
-                        <p class="text-xs text-slate-400">Transparansi tarif pengerjaan jasa dan onderdil yang diganti</p>
+                        <h2 class="text-base font-bold text-slate-100">Rincian Biaya</h2>
                     </div>
                 </div>
 
@@ -294,12 +288,11 @@
             </div>
 
             <!-- 3. Timeline Pengerjaan -->
-            <div class="portal-feature-card rounded-2xl p-6 border shadow-xl space-y-4">
+            <div class="portal-feature-card rounded-2xl p-5 border shadow-xl space-y-3">
                 <div class="flex items-center gap-2.5 border-b border-slate-700/80 pb-3">
                     <span class="portal-card-icon p-1.5 rounded-lg text-base">⏱️</span>
                     <div>
-                        <h2 class="text-base font-bold text-slate-100">Riwayat Timeline Pengerjaan</h2>
-                        <p class="text-xs text-slate-400">Catatan kronologis diagnosa dan perbaikan dari teknisi</p>
+                        <h2 class="text-base font-bold text-slate-100">Riwayat Pengerjaan</h2>
                     </div>
                 </div>
                 <ul id="timelineList" class="relative border-l-2 border-blue-500/40 ml-3 space-y-5 pl-5 text-xs" aria-live="polite"></ul>
