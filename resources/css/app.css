@@ -1222,7 +1222,6 @@ html[data-portal-theme="dark"] .portal-pelanggan .portal-theme-icon--sun {
 html[data-portal-theme="dark"] {
     color-scheme: dark;
     --color-portal-page: #101923;
-    --color-portal-white: #1b2a39;
     --color-portal-cream: #304357;
     --shadow-portal-card: 0 12px 32px rgb(0 0 0 / 28%);
 }
