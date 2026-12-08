@@ -1,8 +1,17 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-portal-theme="light">
 
 <head>
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <script>
+        try {
+            if (localStorage.getItem('teckfo.portal-theme') === 'dark') {
+                document.documentElement.dataset.portalTheme = 'dark';
+            }
+        } catch (error) {
+            console.warn('Preferensi tema portal tidak dapat dibaca', error);
+        }
+    </script>
     <script>
     (() => {
         const nativeFetch = window.fetch.bind(window);
@@ -67,6 +76,23 @@
             <img class="portal-brand-logo" src="{{ asset('teckfo-logo.png') }}" alt="Logo Teckfo Komputer">
             <span>Servis Komputer<small>Portal Pelanggan</small></span>
         </a>
+        <button
+            type="button"
+            id="portalThemeToggle"
+            class="portal-theme-toggle"
+            aria-label="Aktifkan mode gelap"
+            aria-pressed="false"
+            title="Aktifkan mode gelap"
+        >
+            <svg class="portal-theme-icon portal-theme-icon--moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20.2 15.4A8.2 8.2 0 0 1 8.6 3.8 8.3 8.3 0 1 0 20.2 15.4Z" />
+            </svg>
+            <svg class="portal-theme-icon portal-theme-icon--sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+            </svg>
+            <span id="portalThemeLabel">Mode gelap</span>
+        </button>
     </header>
 
     <!-- ============ HALAMAN LOGIN ============ -->
@@ -421,6 +447,28 @@
         let publicTrackingTimer = null;
         let publicTrackingEtag = '';
         const customerSessionFlag = 'teckfo.customer-session-active';
+        const portalThemeToggle = document.getElementById('portalThemeToggle');
+        const portalThemeLabel = document.getElementById('portalThemeLabel');
+
+        function setPortalTheme(theme) {
+            const isDark = theme === 'dark';
+            document.documentElement.dataset.portalTheme = isDark ? 'dark' : 'light';
+            portalThemeToggle.setAttribute('aria-pressed', String(isDark));
+            portalThemeToggle.setAttribute('aria-label', `Aktifkan mode ${isDark ? 'terang' : 'gelap'}`);
+            portalThemeToggle.title = `Aktifkan mode ${isDark ? 'terang' : 'gelap'}`;
+            portalThemeLabel.textContent = `Mode ${isDark ? 'terang' : 'gelap'}`;
+        }
+
+        setPortalTheme(document.documentElement.dataset.portalTheme);
+        portalThemeToggle.addEventListener('click', () => {
+            const nextTheme = document.documentElement.dataset.portalTheme === 'dark' ? 'light' : 'dark';
+            setPortalTheme(nextTheme);
+            try {
+                localStorage.setItem('teckfo.portal-theme', nextTheme);
+            } catch (error) {
+                console.warn('Preferensi tema portal tidak dapat disimpan', error);
+            }
+        });
 
         function setLoginMessage(message) {
             const error = document.getElementById('loginError');
