@@ -1231,6 +1231,27 @@ class ApiController extends Controller
             ->header('Cache-Control', 'private, no-cache');
     }
 
+    public function publicTrackingReceipt(string $trackingKey): Response
+    {
+        $service = Service::with(['customer', 'items.sparepart'])
+            ->where('tracking_key', $trackingKey)
+            ->firstOrFail();
+        abort_unless($service->status === 'diambil', 409, 'Nota final tersedia setelah unit diambil.');
+
+        $filename = preg_replace('/[^A-Za-z0-9_-]/', '-', $service->no_nota);
+        $paidAmount = $service->paidAmount();
+        $takenAt = $service->statusLogs()->where('status_baru', 'diambil')->latest('id')->value('created_at');
+
+        return response()->view('receipts.customer', [
+            'service' => $service,
+            'items' => $service->items->reject(fn (ServiceItem $item) => $item->approval_status === 'cancelled'),
+            'paidAmount' => $paidAmount,
+            'balanceDue' => $service->balanceDue(),
+            'takenAt' => $takenAt,
+        ])->header('Content-Disposition', 'attachment; filename="nota-'.$filename.'.html"')
+            ->header('Cache-Control', 'private, no-store');
+    }
+
     public function uploadServicePhotos(UploadServicePhotoRequest $request): JsonResponse
     {
         $data = $request->validated();

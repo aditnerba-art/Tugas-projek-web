@@ -254,6 +254,34 @@ class ServiceWorkflowEnhancementsTest extends TestCase
             ->assertJsonPath('data.unit.status', 'diperiksa');
     }
 
+    public function test_customer_can_download_final_receipt_only_after_handover(): void
+    {
+        $service = $this->service([
+            'status' => 'diambil',
+            'biaya_jasa' => 100000,
+            'total_biaya' => 150000,
+            'warranty_days' => 14,
+            'warranty_expires_at' => today()->addDays(14),
+        ]);
+        $service->statusLogs()->create([
+            'status_lama' => 'selesai',
+            'status_baru' => 'diambil',
+            'catatan' => 'Unit diserahkan kepada pelanggan.',
+            'created_at' => now(),
+        ]);
+
+        $this->get('/api/tracking-link/'.$service->tracking_key.'/receipt')
+            ->assertOk()
+            ->assertHeader('Content-Disposition', 'attachment; filename="nota-'.$service->no_nota.'.html"')
+            ->assertSee('Nota Servis Komputer')
+            ->assertSee('Pelanggan Tes')
+            ->assertSee('Rp 100.000')
+            ->assertSee('Rp 150.000');
+
+        $notTaken = $this->service(['status' => 'selesai']);
+        $this->getJson('/api/tracking-link/'.$notTaken->tracking_key.'/receipt')->assertStatus(409);
+    }
+
     public function test_technician_can_add_multiple_spareparts_atomically_and_cancel_an_unneeded_item(): void
     {
         $technician = $this->user('teknisi', 'teknisi_multi_parts');

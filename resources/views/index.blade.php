@@ -275,6 +275,7 @@
                 <h2 id="takenTitle" class="text-base font-bold text-slate-100">Servis selesai diambil</h2>
                 <p id="dateTakenRow" class="hidden text-sm">Tanggal pengambilan: <strong id="dateTaken"></strong></p>
                 <p id="warrantyRow" class="hidden text-sm">Garansi: <strong id="warrantyDetails"></strong></p>
+                <p id="receiptFeedback" class="hidden text-sm" role="status" aria-live="polite"></p>
                 <div id="takenActions" class="flex flex-col gap-3 sm:flex-row">
                     <x-ui.button type="button" id="downloadReceiptButton" variant="secondary" class="flex-1">Unduh nota</x-ui.button>
                     <a id="warrantyWhatsApp" class="portal-whatsapp-button flex-1" target="_blank" rel="noopener noreferrer">Klaim garansi via WhatsApp</a>
@@ -379,7 +380,6 @@
             trackingLink: @json(url('/api/tracking-link')),
         };
         let currentServiceData = null;
-        let currentServicePayload = null;
         let pendingApprovalAction = null;
         let pendingEstimateDecision = null;
         let publicTrackingTimer = null;
@@ -566,7 +566,6 @@
             const st = rawStatus.toLowerCase();
             const isCancelled = ['batal', 'dibatalkan', 'tidak_bisa_diperbaiki', 'tidak_dapat_diperbaiki'].includes(st);
             currentServiceData = unit;
-            currentServicePayload = data;
             const hasCustomerSession = Boolean(unit.status_channel_key);
 
             document.getElementById('loginPage').classList.add('hidden');
@@ -1062,39 +1061,18 @@
             }
         }
 
-        function escapeHtml(value) {
-            const element = document.createElement('span');
-            element.textContent = String(value ?? '');
-            return element.innerHTML;
-        }
-
         function downloadReceipt() {
-            const unit = currentServiceData;
-            if (!unit || !currentServicePayload) return;
+            const trackingKey = currentServiceData?.tracking_key || window.initialTrackingKey;
+            const feedback = document.getElementById('receiptFeedback');
+            if (!trackingKey) {
+                feedback.textContent = 'Tautan unduh nota tidak tersedia. Hubungi toko melalui WhatsApp.';
+                feedback.classList.remove('hidden');
+                return;
+            }
 
-            const money = value => Number(value || 0) > 0
-                ? `Rp ${Number(value).toLocaleString('id-ID')}`
-                : '—';
-            const items = (currentServicePayload.onderdil || [])
-                .filter(item => item.approval_status !== 'cancelled')
-                .map(item => `<tr><td>${escapeHtml(item.nama_barang || 'Sparepart')}</td><td>${escapeHtml(item.jumlah || 1)}</td><td>${money(item.subtotal)}</td></tr>`)
-                .join('');
-            const labor = Number(unit.biaya_jasa || 0) > 0
-                ? `<tr><td>Jasa servis</td><td>1</td><td>${money(unit.biaya_jasa)}</td></tr>`
-                : '';
-            const paid = Number(unit.nominal_dibayar || 0);
-            const balance = Math.max(0, Number(unit.total_biaya || 0) - paid);
-            const rows = `${labor}${items}`;
-            const html = `<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nota ${escapeHtml(unit.no_nota)}</title><style>body{font:16px Arial,sans-serif;color:#19324d;max-width:760px;margin:32px auto;padding:0 20px}header{border-bottom:3px solid #19324d;padding-bottom:16px}h1{font-size:24px}table{border-collapse:collapse;width:100%;margin:24px 0}th,td{border-bottom:1px solid #ddd;padding:12px;text-align:left}th:last-child,td:last-child{text-align:right}.summary{line-height:1.8}.print{padding:10px 16px;background:#19324d;color:white;border:0;border-radius:8px}@media print{.print{display:none}body{margin:0}}</style><header><h1>Nota Servis Komputer</h1><strong>${escapeHtml(unit.no_nota)}</strong></header><section class="summary"><p>Pelanggan: ${escapeHtml(unit.nama_pelanggan)}</p><p>Perangkat: ${escapeHtml([unit.jenis_unit, unit.merek_tipe].filter(Boolean).join(' '))}</p><p>Status: ${escapeHtml(unit.status)}</p></section><table><thead><tr><th>Item</th><th>Jumlah</th><th>Subtotal</th></tr></thead><tbody>${rows || '<tr><td colspan="3">Tidak ada rincian biaya.</td></tr>'}</tbody><tfoot><tr><th colspan="2">Total biaya</th><th>${money(unit.total_biaya)}</th></tr></tfoot></table><section class="summary"><p>Status pembayaran: ${escapeHtml(unit.status_pembayaran || '—')}</p><p>Dibayar: ${money(paid)}</p><p>Sisa tagihan: ${money(balance)}</p>${unit.metode_pembayaran ? `<p>Metode pembayaran: ${escapeHtml(unit.metode_pembayaran)}</p>` : ''}</section><button class="print" onclick="window.print()">Cetak / Simpan sebagai PDF</button></html>`;
-            const objectUrl = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
-            const link = document.createElement('a');
-            link.href = objectUrl;
-            link.download = `nota-${String(unit.no_nota).replace(/[^A-Za-z0-9_-]/g, '-')}.html`;
-            link.hidden = true;
-            document.body.append(link);
-            link.click();
-            link.remove();
-            window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+            window.location.assign(
+                `${window.customerApiUrls.trackingLink}/${encodeURIComponent(trackingKey)}/receipt`,
+            );
         }
 
         function bukaFoto(url, caption) {
