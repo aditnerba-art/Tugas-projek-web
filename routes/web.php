@@ -153,6 +153,9 @@ Route::prefix('api')->group(function () {
     Route::get('/tracking-link/{trackingKey}', [ApiController::class, 'publicTrackingLink'])
         ->where('trackingKey', '[A-Za-z0-9]{64}')
         ->middleware('throttle:tracking-refresh');
+    Route::get('/tracking-link/{trackingKey}/receipt', [ApiController::class, 'publicTrackingReceipt'])
+        ->where('trackingKey', '[A-Za-z0-9]{64}')
+        ->middleware('throttle:tracking-refresh');
     Route::get('/customer/{identifier}', [ApiController::class, 'publicTracking'])->where('identifier', '[A-Za-z0-9-]{1,32}')->middleware('throttle:customer-code');
     Route::get('/tracking/{identifier}', [ApiController::class, 'publicTracking'])->where('identifier', '[A-Za-z0-9-]{1,32}')->middleware('throttle:customer-code');
     Route::post('/tracking/persetujuan', [ApiController::class, 'customerApproval'])->middleware('throttle:10,1');

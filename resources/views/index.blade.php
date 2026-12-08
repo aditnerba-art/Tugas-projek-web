@@ -1090,7 +1090,10 @@
             const link = document.createElement('a');
             link.href = objectUrl;
             link.download = `nota-${String(unit.no_nota).replace(/[^A-Za-z0-9_-]/g, '-')}.html`;
+            link.hidden = true;
+            document.body.append(link);
             link.click();
+            link.remove();
             window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
         }
 
