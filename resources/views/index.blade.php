@@ -117,6 +117,7 @@
                 </div>
                 <div class="portal-welcome-actions flex flex-wrap items-center gap-3">
                     <p id="realtimeStatus" class="portal-status" role="status" aria-live="polite">Pembaruan otomatis</p>
+                    <x-ui.button id="btnCustomerLogin" class="hidden" variant="secondary">Masuk</x-ui.button>
                     <x-ui.button id="logoutBtn" variant="secondary" onclick="doLogout()">Keluar</x-ui.button>
                 </div>
             </div>
@@ -493,10 +494,13 @@
         function tampilkanHasil(data) {
             const { unit, onderdil, timeline, photos } = data;
             currentServiceData = unit;
+            const hasCustomerSession = Boolean(unit.status_channel_key);
 
             document.getElementById('loginPage').classList.add('hidden');
             document.getElementById('resultPage').classList.remove('hidden');
             document.getElementById('sessionExpiredNotice').classList.add('hidden');
+            document.getElementById('btnCustomerLogin').classList.toggle('hidden', hasCustomerSession);
+            document.getElementById('logoutBtn').classList.toggle('hidden', !hasCustomerSession);
 
             // Sambutan
             document.getElementById('welcomeName').textContent = unit.nama_pelanggan;
@@ -628,7 +632,6 @@
                 document.getElementById('estimateAdditionalDays').textContent = `(+${estimateChange.additional_days} hari)`;
                 document.getElementById('estimateChangeReason').textContent = estimateChange.reason || 'Tidak dicantumkan';
             }
-            const hasCustomerSession = Boolean(unit.status_channel_key);
             document.getElementById('estimateApprovalActions').classList.toggle('hidden', !estimateChange || !hasCustomerSession);
             document.getElementById('estimateApprovalLoginPrompt').classList.toggle('hidden', !estimateChange || hasCustomerSession);
             const estimateHistoryList = document.getElementById('estimateChangeHistory');
@@ -1044,6 +1047,13 @@
         document.getElementById('btnPortalLogin').addEventListener('click', () => {
             const note = currentServiceData
                 ? `Masuk untuk servis ${currentServiceData.no_nota}. Gunakan nama dan kode akses yang diterima untuk servis ini.`
+                : 'Masukkan nama dan kode akses servis untuk melanjutkan.';
+            setLoginContext(note);
+            showLogin();
+        });
+        document.getElementById('btnCustomerLogin').addEventListener('click', () => {
+            const note = currentServiceData
+                ? `Masuk untuk servis ${currentServiceData.no_nota} agar mendapat pembaruan otomatis.`
                 : 'Masukkan nama dan kode akses servis untuk melanjutkan.';
             setLoginContext(note);
             showLogin();

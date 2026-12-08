@@ -627,13 +627,15 @@
     background: #f28b82;
 }
 
-.portal-pelanggan #resultPage .portal-welcome-card #logoutBtn {
+.portal-pelanggan #resultPage .portal-welcome-card #logoutBtn,
+.portal-pelanggan #resultPage .portal-welcome-card #btnCustomerLogin {
     border-color: rgb(255 255 255 / 28%) !important;
     background: rgb(255 255 255 / 10%) !important;
     color: #fff !important;
 }
 
-.portal-pelanggan #resultPage .portal-welcome-card #logoutBtn:hover:not(:disabled) {
+.portal-pelanggan #resultPage .portal-welcome-card #logoutBtn:hover:not(:disabled),
+.portal-pelanggan #resultPage .portal-welcome-card #btnCustomerLogin:hover:not(:disabled) {
     border-color: rgb(255 255 255 / 55%) !important;
     background: rgb(255 255 255 / 18%) !important;
 }
@@ -668,6 +670,8 @@
     border-color: transparent !important;
     background: #eaf1f8 !important;
     color: #234b70 !important;
+    border-radius: 9999px !important;
+    padding-inline: 12px;
 }
 
 .portal-pelanggan #resultPage .portal-status-badge[data-state="selesai"],
