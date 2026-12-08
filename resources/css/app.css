@@ -130,6 +130,7 @@
     margin: 0;
     padding: 12px max(20px, calc((100% - 1120px) / 2));
     background: var(--color-portal-navy);
+    animation: portal-nav-enter .55s cubic-bezier(.2, .75, .25, 1) both;
 }
 
 .portal-pelanggan .portal-brand {
@@ -154,6 +155,32 @@
     width: 58px;
     border-radius: 12px;
     box-shadow: none;
+    transition: transform .24s ease, box-shadow .24s ease;
+}
+
+.portal-pelanggan .portal-brand:focus-visible {
+    border-radius: 8px;
+    outline: 3px solid var(--color-portal-cream);
+    outline-offset: 5px;
+}
+
+@media (hover: hover) {
+    .portal-pelanggan .portal-brand:hover .portal-brand-logo {
+        transform: translateY(-2px) rotate(-4deg) scale(1.05);
+        box-shadow: 0 8px 18px rgb(0 0 0 / 18%);
+    }
+}
+
+@keyframes portal-nav-enter {
+    from {
+        opacity: 0;
+        transform: translateY(-12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .portal-pelanggan .login-layout {
