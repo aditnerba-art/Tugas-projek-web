@@ -27,6 +27,15 @@
 <body class="customer-portal portal-pelanggan min-h-screen flex flex-col font-sans">
 
     <header class="portal-nav">
+        <svg class="portal-nav-art" viewBox="0 0 220 100" fill="none" aria-hidden="true">
+            <rect x="12" y="10" width="102" height="64" rx="6" stroke="currentColor" stroke-width="2.5" />
+            <rect x="20" y="18" width="86" height="48" rx="2" stroke="currentColor" stroke-width="1.5" />
+            <path d="M52 74v10m22-10v10M44 84h38" stroke="currentColor" stroke-linecap="round" stroke-width="2.5" />
+            <path d="M31 31h28m-28 8h19" stroke="currentColor" stroke-linecap="round" stroke-width="2" />
+            <rect x="132" y="18" width="58" height="44" rx="4" stroke="currentColor" stroke-width="2.5" />
+            <path d="M122 69h78l-8 9h-62l-8-9Z" stroke="currentColor" stroke-linejoin="round" stroke-width="2.5" />
+            <path d="M150 70h22" stroke="currentColor" stroke-linecap="round" stroke-width="2" />
+        </svg>
         <a class="portal-brand" href="/" aria-label="TECKFO Service - Portal Pelanggan">
             <img class="portal-brand-logo" src="{{ asset('teckfo-logo.png') }}" alt="Logo Teckfo Komputer">
             <span>Servis Komputer<small>Portal Pelanggan</small></span>
