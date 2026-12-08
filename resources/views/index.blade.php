@@ -634,6 +634,10 @@
             document.getElementById('servicePhotosTitle').textContent = st === 'masuk'
                 ? 'Foto unit saat diterima'
                 : 'Foto kondisi unit';
+            document.getElementById('unitConditionDetails').classList.toggle(
+                'hidden',
+                st !== 'masuk' && !accessories && !unit.physical_condition && visiblePhotos.length === 0,
+            );
 
             // Teknisi PIC
             const teknisiEl = document.getElementById('resTeknisi');
@@ -744,25 +748,38 @@
             const estimateChange = unit.pending_estimate_change;
             const estimateHistory = unit.estimate_change_history || [];
             estimateCard.classList.toggle('hidden', !estimateChange && estimateHistory.length === 0);
+            document.getElementById('estimateApprovalTitle').textContent = estimateChange
+                ? 'Konfirmasi perubahan estimasi'
+                : 'Riwayat perubahan estimasi';
             if (estimateChange) {
-                document.getElementById('estimateCurrentDate').textContent = estimateChange.previous_estimated_completion_at
-                    ? formatDateWib(String(estimateChange.previous_estimated_completion_at).slice(0, 10))
-                    : 'Belum ditentukan';
+                const hasPreviousEstimate = Boolean(estimateChange.previous_estimated_completion_at);
+                document.getElementById('estimateCurrentRow').classList.toggle('hidden', !hasPreviousEstimate);
+                if (hasPreviousEstimate) {
+                    document.getElementById('estimateCurrentDate').textContent = formatDateWib(
+                        String(estimateChange.previous_estimated_completion_at).slice(0, 10),
+                    );
+                }
+                document.getElementById('estimateProposedRow').classList.remove('hidden');
                 document.getElementById('estimateProposedDate').textContent = formatDateWib(
                     String(estimateChange.proposed_estimated_completion_at).slice(0, 10),
                 );
-                document.getElementById('estimateAdditionalDays').textContent = `(+${estimateChange.additional_days} hari)`;
-                document.getElementById('estimateChangeReason').textContent = estimateChange.reason || 'Tidak dicantumkan';
+                document.getElementById('estimateAdditionalDays').textContent = Number(estimateChange.additional_days) > 0
+                    ? `(+${estimateChange.additional_days} hari)`
+                    : '';
+                document.getElementById('estimateChangeReasonRow').classList.toggle('hidden', !estimateChange.reason);
+                document.getElementById('estimateChangeReason').textContent = estimateChange.reason || '';
+            } else {
+                document.getElementById('estimateCurrentRow').classList.add('hidden');
+                document.getElementById('estimateProposedRow').classList.add('hidden');
+                document.getElementById('estimateChangeReasonRow').classList.add('hidden');
             }
             document.getElementById('estimateApprovalActions').classList.toggle('hidden', !estimateChange || !hasCustomerSession);
             document.getElementById('estimateApprovalLoginPrompt').classList.toggle('hidden', !estimateChange || hasCustomerSession);
+            document.getElementById('estimateChangeHistoryTitle').classList.toggle('hidden', estimateHistory.length === 0);
             const estimateHistoryList = document.getElementById('estimateChangeHistory');
             estimateHistoryList.replaceChildren();
             estimateHistory.forEach(change => {
                 const item = document.createElement('li');
-                const from = change.previous_estimated_completion_at
-                    ? formatDateWib(String(change.previous_estimated_completion_at).slice(0, 10))
-                    : 'Belum ditentukan';
                 const to = formatDateWib(String(change.proposed_estimated_completion_at).slice(0, 10));
                 const decision = {
                     pending: 'Menunggu keputusan',
@@ -770,7 +787,10 @@
                     rejected: 'Ditolak',
                     superseded: 'Digantikan usulan baru',
                 }[change.status] || change.status;
-                item.textContent = `${from} → ${to} · ${decision}${change.reason ? ` · ${change.reason}` : ''}`;
+                const from = change.previous_estimated_completion_at
+                    ? `${formatDateWib(String(change.previous_estimated_completion_at).slice(0, 10))} → `
+                    : '';
+                item.textContent = `${from}${to} · ${decision}${change.reason ? ` · ${change.reason}` : ''}`;
                 estimateHistoryList.appendChild(item);
             });
 
