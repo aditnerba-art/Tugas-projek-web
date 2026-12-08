@@ -84,7 +84,7 @@
                         required
                     />
                     <x-ui.button type="submit" id="loginBtn" class="w-full">
-                        Lihat status servis
+                        <span id="loginBtnLabel">Lihat status servis</span>
                         <svg class="login-btn-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                             <path d="M4 10h12m-5-5 5 5-5 5"></path>
                         </svg>
@@ -400,6 +400,7 @@
             const token = document.getElementById('loginToken').value.trim();
             const customerName = document.getElementById('loginName').value.trim();
             const btn = document.getElementById('loginBtn');
+            const btnLabel = document.getElementById('loginBtnLabel');
             if (!/^\d{5}$/.test(token)) {
                 setLoginMessage('Kode akses harus terdiri dari tepat 5 angka.');
                 document.getElementById('loginToken').focus();
@@ -412,7 +413,7 @@
             }
 
             btn.disabled = true;
-            btn.textContent = 'Memverifikasi…';
+            btnLabel.textContent = 'Memverifikasi…';
             setLoginMessage('');
             try {
                 const loginRes = await fetch('/api/customer/login', {
@@ -452,7 +453,7 @@
                 setLoginMessage(message || 'Tidak dapat memverifikasi kode akses. Coba kembali.');
             } finally {
                 btn.disabled = false;
-                btn.textContent = 'Masuk & Cek Status Servis';
+                btnLabel.textContent = 'Lihat status servis';
             }
         }
 
