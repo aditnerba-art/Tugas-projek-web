@@ -63,6 +63,13 @@
     font-weight: 700 !important;
 }
 
+.portal-pelanggan h1,
+.portal-pelanggan h2,
+.portal-pelanggan h3 {
+    line-height: 1.25;
+    letter-spacing: -.02em;
+}
+
 .portal-pelanggan p,
 .portal-pelanggan li,
 .portal-pelanggan td,
@@ -70,6 +77,7 @@
 .portal-pelanggan .timeline-entry,
 .portal-pelanggan .ui-help {
     font-family: var(--font-portal-copy) !important;
+    line-height: 1.55;
 }
 
 .portal-pelanggan [class~="text-slate-100"],
@@ -422,18 +430,18 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    min-height: 50px;
+    gap: 9px;
+    min-height: 48px;
     margin-top: 4px;
-    background: linear-gradient(100deg, #e5c46d, #d5ae4d) !important;
-    color: #19324d !important;
-    box-shadow: 0 9px 20px rgb(183 146 55 / 25%) !important;
-    transition: box-shadow .2s ease, background .2s ease;
+    background: var(--color-portal-navy) !important;
+    color: var(--color-portal-white) !important;
+    box-shadow: 0 7px 16px rgb(25 50 77 / 18%) !important;
+    transition: box-shadow .2s ease, background-color .2s ease;
 }
 
 .portal-pelanggan .login-card #loginBtn:hover:not(:disabled) {
-    background: linear-gradient(100deg, #efd487, #dfbf6c) !important;
-    box-shadow: 0 11px 24px rgb(183 146 55 / 32%) !important;
+    background: #244b6d !important;
+    box-shadow: 0 9px 20px rgb(25 50 77 / 24%) !important;
 }
 
 .portal-pelanggan .login-btn-arrow {
@@ -531,14 +539,24 @@
 
 .portal-pelanggan .ui-button,
 .portal-pelanggan #loginBtn,
-.portal-pelanggan #resultPage button {
-    min-height: 44px;
+.portal-pelanggan #resultPage button.ui-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    min-height: 46px;
+    max-width: 100%;
     border-radius: 9999px !important;
-    padding: .65rem 1.15rem;
+    padding: .7rem 1.1rem;
     font-family: var(--font-portal-display) !important;
+    font-size: .875rem;
     font-weight: 700 !important;
+    line-height: 1.25;
+    text-align: center;
+    text-wrap: balance;
     box-shadow: none !important;
     transform: none !important;
+    transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease;
 }
 
 .portal-pelanggan .ui-button--primary,
@@ -550,6 +568,11 @@
     border-color: var(--color-portal-navy) !important;
     background: var(--color-portal-navy) !important;
     color: var(--color-portal-white) !important;
+}
+
+.portal-pelanggan .ui-button--primary:hover:not(:disabled),
+.portal-pelanggan #loginBtn:hover:not(:disabled) {
+    background: #244b6d !important;
 }
 
 .portal-pelanggan .ui-button--secondary,
@@ -614,6 +637,15 @@
     gap: 12px;
 }
 
+.portal-pelanggan #resultPage .portal-welcome-identity {
+    min-width: 0;
+}
+
+.portal-pelanggan #resultPage .portal-welcome-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
 .portal-pelanggan #resultPage .portal-welcome-mark {
     display: grid;
     width: 42px;
@@ -651,6 +683,8 @@
     font-family: var(--font-portal-display) !important;
     font-size: 1rem;
     font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
 }
 
 .portal-pelanggan #resultPage #realtimeStatus {
@@ -658,12 +692,15 @@
     align-items: center;
     gap: 8px;
     margin: 0;
+    min-height: 46px;
     padding: 8px 11px;
     border: 1px solid rgb(255 255 255 / 18%);
     border-radius: 999px;
     background: rgb(255 255 255 / 8%);
     color: #fff !important;
     font-size: .75rem;
+    line-height: 1.25;
+    text-align: center;
 }
 
 .portal-pelanggan #resultPage #realtimeStatus::before {
@@ -720,14 +757,24 @@
     font-size: 1.25rem;
     font-weight: 800;
     letter-spacing: .025em;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
 }
 
 .portal-pelanggan #resultPage .portal-status-badge {
+    display: inline-flex;
+    min-height: 34px;
+    align-items: center;
+    justify-content: center;
     border-color: transparent !important;
     background: #eaf1f8 !important;
     color: #234b70 !important;
     border-radius: 9999px !important;
-    padding-inline: 12px;
+    padding: 7px 12px;
+    font-size: .75rem;
+    line-height: 1.25;
+    text-align: center;
+    text-wrap: balance;
 }
 
 .portal-pelanggan #resultPage .portal-status-badge[data-state="selesai"],
@@ -834,9 +881,11 @@
 }
 
 .portal-pelanggan #resultPage .portal-info-grid > div > span {
+    display: block;
     color: #718096 !important;
     font-size: .7rem;
     font-weight: 600;
+    line-height: 1.4;
 }
 
 .portal-pelanggan #resultPage .portal-estimate-grid > p {
@@ -890,24 +939,28 @@
 
 .portal-pelanggan #resultPage .portal-whatsapp-button {
     display: inline-flex;
-    min-height: 48px;
+    min-height: 46px;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: .5rem;
     border: 1px solid var(--color-portal-navy);
-    border-radius: 12px;
-    padding: 10px 16px;
+    border-radius: 9999px;
+    padding: .7rem 1.1rem;
     background: var(--color-portal-navy);
     color: var(--color-portal-white) !important;
+    font-family: var(--font-portal-display) !important;
+    font-size: .875rem;
     font-weight: 700;
+    line-height: 1.25;
     text-align: center;
+    text-wrap: balance;
     text-decoration: none;
-    transition: background-color .18s ease, transform .18s ease;
+    transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
 }
 
 .portal-pelanggan #resultPage .portal-whatsapp-button:hover {
     background: #254c70;
-    transform: translateY(-1px);
+    box-shadow: 0 5px 14px rgb(25 50 77 / 18%);
 }
 
 .portal-pelanggan #resultPage #timelineList .timeline-entry > div:nth-child(2) {
@@ -954,8 +1007,10 @@
 }
 
 .portal-pelanggan .photo-trigger {
+    display: block;
     min-height: 44px;
     border-radius: 12px;
+    padding: 0;
     background: var(--color-portal-cream);
     color: var(--color-portal-navy);
 }
